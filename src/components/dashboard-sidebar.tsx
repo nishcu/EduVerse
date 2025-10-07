@@ -49,7 +49,7 @@ const menuItems = [
         { href: '/dashboard/ai-tools', label: 'Brain Lab', icon: FlaskConical },
         { href: '#', label: 'Brain Quest', icon: HelpCircle },
         { href: '#', label: 'My Classes', icon: BookOpen },
-        { href: '#', label: 'Subjects', icon: Book },
+        { href: '/dashboard/subjects', label: 'Subjects', icon: Book },
         { href: '/dashboard/study-rooms', label: 'Study Rooms', icon: Users },
       ],
     },
