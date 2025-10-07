@@ -51,7 +51,7 @@ const menuItems = [
       items: [
         { href: '/dashboard/ai-tools', label: 'Brain Lab', icon: Brain },
         { href: '/dashboard/brain-quest', label: 'Brain Quest', icon: HelpCircle },
-        { href: '#', label: 'My Classes', icon: BookOpen },
+        { href: '/dashboard/my-classes', label: 'My Classes', icon: BookOpen },
         { href: '/dashboard/subjects', label: 'Subjects', icon: Book },
         { href: '/dashboard/study-rooms', label: 'Study Rooms', icon: Users },
       ],
