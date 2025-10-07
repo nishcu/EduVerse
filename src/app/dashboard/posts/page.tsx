@@ -1,5 +1,5 @@
+import { CreatePostDialog } from "@/components/create-post-dialog";
 import { PostsFeed } from "@/components/posts-feed";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LayoutGrid, PlusCircle } from "lucide-react";
 
@@ -16,10 +16,7 @@ export default function PostsPage() {
             </p>
           </div>
         </div>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Create Post
-        </Button>
+        <CreatePostDialog />
       </div>
 
       <Tabs defaultValue="foryou" className="w-full">

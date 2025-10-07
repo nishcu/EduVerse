@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -145,6 +146,10 @@
           "items": {
             "type": "string"
           }
+        },
+        "reportCount": {
+            "type": "number",
+            "description": "Number of times the post has been reported for abuse."
         }
       },
       "required": [
@@ -352,7 +357,7 @@
         }
       },
       {
-        "path": "/users/{userId}/posts/{postId}",
+        "path": "/posts/{postId}",
         "definition": {
           "entityName": "Post",
           "schema": {
@@ -361,10 +366,6 @@
           "description": "Stores user-generated posts. Enforces ownership via path. No denormalization needed as access depends on user ID.",
           "params": [
             {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
-            {
               "name": "postId",
               "description": "The unique identifier for the post."
             }
@@ -372,7 +373,7 @@
         }
       },
       {
-        "path": "/users/{userId}/posts/{postId}/comments/{commentId}",
+        "path": "/posts/{postId}/comments/{commentId}",
         "definition": {
           "entityName": "Comment",
           "schema": {
@@ -380,10 +381,6 @@
           },
           "description": "Stores comments for each post. Enforces ownership and post relationship via path. No denormalization needed as access depends on user and post ID.",
           "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
             {
               "name": "postId",
               "description": "The unique identifier for the post."

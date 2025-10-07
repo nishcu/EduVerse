@@ -2,9 +2,9 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "./ui/card";
-import { Heart, MessageCircle, Share2 } from "lucide-react";
+import { Heart, MessageCircle, MoreVertical, Share2, ShieldAlert } from "lucide-react";
 import Image from "next/image";
-import { Badge } from "./ui/badge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 
 const posts = [
     {
@@ -18,6 +18,7 @@ const posts = [
         likes: 128,
         comments: 15,
         shares: 7,
+        reportCount: 2,
     },
     {
         id: 2,
@@ -30,6 +31,7 @@ const posts = [
         likes: 342,
         comments: 45,
         shares: 22,
+        reportCount: 12,
     },
     {
         id: 3,
@@ -42,6 +44,7 @@ const posts = [
         likes: 77,
         comments: 23,
         shares: 3,
+        reportCount: 0,
     },
 ];
 
@@ -67,6 +70,19 @@ export function PostsFeed() {
                                 </div>
                                 <p className="mt-1 text-sm">{post.content}</p>
                             </div>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                                        <MoreVertical className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuItem>
+                                        <ShieldAlert className="mr-2 h-4 w-4" />
+                                        <span>Report Abuse</span>
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                         </CardHeader>
                         {postImage && (
                             <CardContent className="p-0">

@@ -1,25 +1,12 @@
 import Link from 'next/link';
 import {
   Bell,
-  Home,
-  LineChart,
-  Package,
-  Package2,
   Search,
-  ShoppingCart,
   Users,
 } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,13 +33,24 @@ export function DashboardHeader() {
             <Logo />
         </div>
       <div className="flex w-full items-center justify-end gap-4">
-        <form className="ml-auto flex-1 sm:flex-initial">
+        <div className="ml-auto flex items-center gap-6">
+            <div className="flex items-center gap-2 text-sm font-medium">
+                <Users className="h-4 w-4" />
+                <span><span className="font-bold">1,234</span> Following</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm font-medium">
+                <Users className="h-4 w-4" />
+                <span><span className="font-bold">5,678</span> Followers</span>
+            </div>
+        </div>
+
+        <form className="flex-initial">
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
               placeholder="Search..."
-              className="pl-8 sm:w-[300px] md:w-[200px] lg:w-[300px]"
+              className="pl-8 sm:w-[200px] lg:w-[300px]"
             />
           </div>
         </form>
