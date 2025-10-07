@@ -10,11 +10,14 @@ import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@/firebase';
 import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useEffect } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { FirebaseError } from 'firebase/app';
 
 export default function SignupPage() {
   const router = useRouter();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
+  const { toast } = useToast();
 
   useEffect(() => {
     if (user) {
@@ -22,12 +25,42 @@ export default function SignupPage() {
     }
   }, [user, router]);
 
-  const handleSignup = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSignup = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
-    initiateEmailSignUp(auth, email, password);
+    
+    try {
+      await initiateEmailSignUp(auth, email, password);
+    } catch (error) {
+      let title = 'An unknown error occurred';
+      let description = 'Please try again later.';
+
+      if (error instanceof FirebaseError) {
+        title = 'Signup Failed';
+        switch (error.code) {
+          case 'auth/email-already-in-use':
+            description = 'This email is already in use. Please try logging in.';
+            break;
+          case 'auth/weak-password':
+            description = 'The password is too weak. Please use a stronger password.';
+            break;
+          case 'auth/invalid-email':
+            description = 'The email address is not valid.';
+            break;
+          default:
+            description = error.message;
+            break;
+        }
+      }
+
+      toast({
+        variant: 'destructive',
+        title: title,
+        description: description,
+      });
+    }
   };
   
   if (isUserLoading || user) {
