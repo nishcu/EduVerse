@@ -25,24 +25,29 @@
           "description": "The user's unique username or handle."
         },
         "bio": {
-            "type": "string",
-            "description": "A short biography or description about the user."
+          "type": "string",
+          "description": "A short biography or description about the user."
         },
         "role": {
-            "type": "string",
-            "description": "The user's role on the platform.",
-            "enum": ["student", "tutor", "parent", "admin"]
+          "type": "string",
+          "description": "The user's role on the platform.",
+          "enum": [
+            "student",
+            "tutor",
+            "parent",
+            "admin"
+          ]
         },
         "willingToTutor": {
-            "type": "boolean",
-            "description": "Indicates if the user is available for tutoring."
+          "type": "boolean",
+          "description": "Indicates if the user is available for tutoring."
         },
         "medium": {
-            "type": "array",
-            "description": "Languages the user is proficient in.",
-            "items": {
-                "type": "string"
-            }
+          "type": "array",
+          "description": "Languages the user is proficient in.",
+          "items": {
+            "type": "string"
+          }
         },
         "avatarUrl": {
           "type": "string",
@@ -67,7 +72,7 @@
         },
         "grade": {
           "type": "string",
-          "description": "Grade level of the user."
+          "description": "Grade level or class of the user."
         },
         "parentEmail": {
           "type": "string",
@@ -87,23 +92,37 @@
           "description": "Amount of virtual currency in the user's wallet."
         },
         "subscription": {
-            "type": "string",
-            "description": "The user's subscription level.",
-            "enum": ["free", "premium"]
+          "type": "string",
+          "description": "The user's subscription level.",
+          "enum": [
+            "free",
+            "premium"
+          ]
         },
         "achievements": {
-            "type": "array",
-            "description": "A list of achievements unlocked by the user.",
-            "items": {
-                "type": "string"
-            }
+          "type": "array",
+          "description": "A list of achievements unlocked by the user.",
+          "items": {
+            "type": "string"
+          }
         },
         "subjects": {
-            "type": "array",
-            "description": "Subjects of interest for the user.",
-            "items": {
-                "type": "string"
-            }
+          "type": "array",
+          "description": "Subjects of interest for the user.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "syllabus": {
+          "type": "string",
+          "description": "The educational syllabus or stream the user follows (e.g., CBSE)."
+        },
+        "interests": {
+          "type": "array",
+          "description": "A list of the user's sports and other interests.",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -192,8 +211,8 @@
           }
         },
         "reportCount": {
-            "type": "number",
-            "description": "Number of times the post has been reported for abuse."
+          "type": "number",
+          "description": "Number of times the post has been reported for abuse."
         }
       },
       "required": [

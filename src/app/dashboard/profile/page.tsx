@@ -1,12 +1,15 @@
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+'use client';
+
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserPosts } from "@/components/user-posts";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { CheckCircle, Edit, GraduationCap, Languages, ShieldCheck, UserPlus, Users } from "lucide-react";
+import { CheckCircle, Edit, GraduationCap, Languages, MapPin, School, Shield, ShieldCheck, Sprout, UserPlus, Users } from "lucide-react";
 import Image from "next/image";
+import { EditProfileDialog } from "@/components/edit-profile-dialog";
 
 // Mock user data based on the new schema
 const userProfile = {
@@ -14,12 +17,32 @@ const userProfile = {
   handle: "alex_learner",
   bio: "8th-grade student passionate about science and coding. Future astronaut and part-time gamer. Exploring the universe, one equation at a time!",
   role: "student",
-  willingToTutor: true,
-  medium: ["English", "Spanish"],
-  isParentalVerified: true,
+  willingToTutor: false,
+  medium: ["English"],
+  isParentalVerified: false,
   avatarId: "user-avatar",
   followers: 5678,
   following: 1234,
+  school: "Spring Hills Middle School",
+  grade: "8",
+  location: "Not Set",
+  syllabus: "CBSE",
+  interests: ["Cricket", "Chess", "Painting"],
+  achievements: [
+    { id: '1', title: 'Word Ninja Master', description: 'Achieved a score of 10,000 in Word Ninja.', icon: 'Swords' },
+    { id: '2', title: 'Science Whiz', description: 'Completed all lessons in the Physics module.', icon: 'FlaskConical' },
+    { id: '3', title: 'Community Helper', description: 'Answered 50 questions in the study rooms.', icon: 'HeartHandshake' },
+  ],
+};
+
+
+const AchievementIcon = ({ icon }: { icon: string }) => {
+    switch (icon) {
+        case 'Swords': return <Image src="/assets/achievements/swords.png" alt="Swords" width={48} height={48} />;
+        case 'FlaskConical': return <Image src="/assets/achievements/flask.png" alt="Flask" width={48} height={48} />;
+        case 'HeartHandshake': return <Image src="/assets/achievements/handshake.png" alt="Handshake" width={48} height={48} />;
+        default: return <Image src="/assets/achievements/default.png" alt="Achievement" width={48} height={48} />;
+    }
 };
 
 export default function ProfilePage() {
@@ -43,11 +66,11 @@ export default function ProfilePage() {
                   <p className="text-muted-foreground">@{userProfile.handle}</p>
                 </div>
                 <div className="flex items-center gap-2 mt-2 sm:mt-0">
-                  <Button size="sm" variant="outline"><Edit className="mr-2 h-4 w-4" /> Edit Profile</Button>
+                  <EditProfileDialog user={userProfile} />
                   <Button size="sm"><UserPlus className="mr-2 h-4 w-4" /> Follow</Button>
                 </div>
               </div>
-              <div className="mt-4 flex items-center gap-4 text-sm text-muted-foreground">
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
                   <div className="flex items-center gap-1">
                       <Users className="h-4 w-4" />
                       <span className="font-semibold">{userProfile.following}</span> Following
@@ -72,28 +95,32 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm">{userProfile.bio}</p>
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center gap-2">
-                  <GraduationCap className="h-5 w-5 text-primary" />
-                  <span>Role: <Badge variant="secondary">{userProfile.role}</Badge></span>
+              <div className="space-y-3 text-sm text-foreground">
+                <div className="flex items-start gap-2">
+                  <GraduationCap className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                  <span>Syllabus/Stream: <Badge variant="secondary">{userProfile.syllabus}</Badge></span>
                 </div>
-                {userProfile.willingToTutor && (
-                    <div className="flex items-center gap-2">
-                        <CheckCircle className="h-5 w-5 text-green-500" />
-                        <span>Willing to Tutor</span>
-                    </div>
-                )}
-                {userProfile.isParentalVerified && (
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-5 w-5 text-blue-500" />
-                    <span>Parental Verified</span>
-                  </div>
-                )}
+                 <div className="flex items-start gap-2">
+                  <School className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                  <span>{userProfile.school}, Class {userProfile.grade}</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <MapPin className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                  <span>Area: {userProfile.location}</span>
+                </div>
+                 <div className="flex items-start gap-2">
+                  <Languages className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                  <span>Medium: {userProfile.medium.map(lang => <Badge key={lang} className="mx-1">{lang}</Badge>)}</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  {userProfile.isParentalVerified ? <ShieldCheck className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" /> : <Shield className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />}
+                  <span>Parental Control: {userProfile.isParentalVerified ? 'Verified' : 'Not Verified'}</span>
+                </div>
               </div>
-              <div>
-                <h4 className="font-semibold flex items-center gap-2 mb-2"><Languages className="h-5 w-5 text-primary" /> Languages</h4>
+               <div>
+                <h4 className="font-semibold flex items-center gap-2 mb-2"><Sprout className="h-5 w-5 text-primary" /> Sports & Interests</h4>
                 <div className="flex flex-wrap gap-2">
-                    {userProfile.medium.map(lang => <Badge key={lang}>{lang}</Badge>)}
+                    {userProfile.interests.map(interest => <Badge variant="outline" key={interest}>{interest}</Badge>)}
                 </div>
               </div>
             </CardContent>
@@ -104,7 +131,19 @@ export default function ProfilePage() {
               <CardTitle className="font-headline">Achievements</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground">Coming soon!</p>
+               <div className="grid grid-cols-3 gap-4 text-center">
+                    {userProfile.achievements.map((achievement) => (
+                        <div key={achievement.id} className="flex flex-col items-center gap-2">
+                            <div className="relative">
+                                <AchievementIcon icon={achievement.icon} />
+                                <div className="absolute -bottom-1 -right-1 bg-background rounded-full p-0.5">
+                                    <CheckCircle className="h-4 w-4 text-green-500" />
+                                </div>
+                            </div>
+                            <p className="text-xs font-semibold leading-tight">{achievement.title}</p>
+                        </div>
+                    ))}
+               </div>
             </CardContent>
           </Card>
         </div>
