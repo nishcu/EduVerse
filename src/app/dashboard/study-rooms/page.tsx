@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StudyRooms } from "@/components/study-rooms";
 import { Users } from "lucide-react";
 
 export default function StudyRoomsPage() {
@@ -13,14 +13,7 @@ export default function StudyRoomsPage() {
           </p>
         </div>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Coming Soon</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p>This page is under construction.</p>
-        </CardContent>
-      </Card>
+      <StudyRooms />
     </div>
   );
 }
