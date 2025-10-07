@@ -26,6 +26,7 @@ type UserProfile = {
   grade: string;
   medium: string[];
   interests: string[];
+  parentEmail?: string;
 };
 
 export function EditProfileDialog({ user }: { user: UserProfile }) {
@@ -71,6 +72,12 @@ export function EditProfileDialog({ user }: { user: UserProfile }) {
               Class
             </Label>
             <Input id="class" defaultValue={user.grade} className="col-span-3" />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="parentEmail" className="text-right">
+              Parent's Email
+            </Label>
+            <Input id="parentEmail" type="email" defaultValue={user.parentEmail || ''} className="col-span-3" placeholder="parent@example.com" />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="languages" className="text-right">

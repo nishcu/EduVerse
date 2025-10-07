@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserPosts } from "@/components/user-posts";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { CheckCircle, Edit, GraduationCap, Languages, MapPin, School, Shield, ShieldCheck, Sprout, UserPlus, Users } from "lucide-react";
+import { CheckCircle, Edit, GraduationCap, Languages, Mail, MapPin, School, Shield, ShieldAlert, ShieldCheck, Sprout, UserPlus, Users } from "lucide-react";
 import Image from "next/image";
 import { EditProfileDialog } from "@/components/edit-profile-dialog";
 
@@ -19,7 +19,6 @@ const userProfile = {
   role: "student",
   willingToTutor: false,
   medium: ["English"],
-  isParentalVerified: false,
   avatarId: "user-avatar",
   followers: 5678,
   following: 1234,
@@ -33,6 +32,9 @@ const userProfile = {
     { id: '2', title: 'Science Whiz', description: 'Completed all lessons in the Physics module.', icon: 'FlaskConical' },
     { id: '3', title: 'Community Helper', description: 'Answered 50 questions in the study rooms.', icon: 'HeartHandshake' },
   ],
+  // New fields for parental controls
+  parentEmail: "parent@example.com",
+  isParentalVerified: true,
 };
 
 
@@ -113,8 +115,16 @@ export default function ProfilePage() {
                   <span>Medium: {userProfile.medium.map(lang => <Badge key={lang} className="mx-1">{lang}</Badge>)}</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  {userProfile.isParentalVerified ? <ShieldCheck className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" /> : <Shield className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />}
-                  <span>Parental Control: {userProfile.isParentalVerified ? 'Verified' : 'Not Verified'}</span>
+                  {userProfile.isParentalVerified ? <ShieldCheck className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" /> : <ShieldAlert className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />}
+                  <div>
+                    <span>Parental Control: {userProfile.isParentalVerified ? 'Verified' : 'Not Verified'}</span>
+                    {userProfile.parentEmail && (
+                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                           <Mail className="h-3 w-3" />
+                           <span>{userProfile.parentEmail}</span>
+                        </div>
+                    )}
+                  </div>
                 </div>
               </div>
                <div>
@@ -156,3 +166,4 @@ export default function ProfilePage() {
     </div>
   );
 }
+
