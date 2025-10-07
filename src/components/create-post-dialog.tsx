@@ -17,6 +17,30 @@ import { PlusCircle, Send } from 'lucide-react';
 import { Textarea } from './ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
+const subjects = [
+  "Mathematics",
+  "Science",
+  "English",
+  "History",
+  "Geography",
+  "Biology",
+  "Chemistry",
+  "Physics",
+  "Computer Science",
+  "Art",
+  "Music",
+  "Mythology",
+  "Entertainment",
+  "General Knowledge",
+  "Current Affairs",
+  "Environmental Science",
+  "Civics",
+  "Economics",
+  "Cooking",
+  "Games & Challenges",
+  "Other"
+];
+
 export function CreatePostDialog() {
   return (
     <Dialog>
@@ -59,17 +83,16 @@ export function CreatePostDialog() {
             </div>
             <div className="grid gap-2">
                 <Label htmlFor="post-subject">Subject</Label>
-                <Select defaultValue="miscellaneous">
+                <Select defaultValue="other">
                     <SelectTrigger id="post-subject">
                         <SelectValue placeholder="Select subject" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="math">Math</SelectItem>
-                        <SelectItem value="science">Science</SelectItem>
-                        <SelectItem value="history">History</SelectItem>
-                        <SelectItem value="english">English</SelectItem>
-                        <SelectItem value="art">Art</SelectItem>
-                        <SelectItem value="miscellaneous">Miscellaneous</SelectItem>
+                      {subjects.map((subject) => (
+                        <SelectItem key={subject} value={subject.toLowerCase().replace(/ & /g, '-').replace(/ /g, '-')}>
+                          {subject}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                 </Select>
             </div>
