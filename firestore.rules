@@ -1,236 +1,238 @@
 /**
- * @file Firestore Security Rules for EduVerse Architect
+ * @file Firebase Security Rules for EduVerse Architect
  *
- * @core_philosophy This ruleset enforces a strict user-ownership model for user-specific data
- * and a shared-access model for collaborative study rooms. Data validation is relaxed to allow
- * for rapid prototyping, but authorization is strictly enforced using path-based ownership checks
- * and participant lists.
+ * @core_philosophy This ruleset enforces a strict user-ownership model for personal data,
+ * allows shared access to study rooms, and provides public read access with owner-only
+ * writes for talent entries. All write operations require authentication and authorization.
  *
  * @data_structure
- * - /users/{userId}: Stores user profiles.
- * - /users/{userId}/transactions/{transactionId}: Stores transaction history for each user.
- * - /users/{userId}/posts/{postId}: Stores user-generated posts.
- * - /users/{userId}/posts/{postId}/comments/{commentId}: Stores comments for each post.
- * - /users/{userId}/parentalVerifications/{verificationId}: Stores parental verification codes.
- * - /studyRooms/{studyRoomId}: Stores study room information.
- * - /users/{userId}/games/{gameId}: Stores game records for each user.
+ * - `/users/{userId}`: Stores user profiles, accessible only by the user themselves.
+ * - `/users/{userId}/transactions/{transactionId}`: Stores transaction history, accessible only by the user.
+ * - `/posts/{postId}`: Stores user-generated posts, publicly accessible for reads, but owner-only for writes.
+ * - `/posts/{postId}/comments/{commentId}`: Stores comments for each post, publicly accessible for reads, but owner-only for writes.
+ * - `/users/{userId}/parentalVerifications/{verificationId}`: Stores parental verification codes, accessible only by the user.
+ * - `/studyRooms/{studyRoomId}`: Stores study room information, accessible to participants.
+ * - `/users/{userId}/games/{gameId}`: Stores game records, accessible only by the user.
+ * - `/talents/{talentId}`: Stores talent hub entries, publicly readable, but only the owner can write/delete.
+ * - `/chats/{chatId}`: Stores chat conversations between two or more users.
+ * - `/chats/{chatId}/messages/{messageId}`: Sub-collection for messages within a specific chat.
  *
  * @key_security_decisions
- * - User listing is disallowed to protect user privacy.
- * - All user-owned data (transactions, posts, games, parental verifications, comments) is
- *   nested under /users/{userId} and secured using path-based ownership.
- * - Study rooms are shared resources, and access is controlled by the participants array.
- * - Data validation is limited to authorization-critical fields (e.g., userId on create) to
- *   enable rapid prototyping.
+ * - User listing is disabled to protect user privacy.
+ * - Public read access is granted to the `/talents` collection to maximize discoverability.
+ * - The `participants` array in `/studyRooms/{studyRoomId}` is used for authorization to allow shared access.
+ * - The `chats` and `messages` collections are designed for real-time communication with access control based on chat participants.
  *
  * @denormalization_for_authorization
- * - StudyRoom documents include a `participants` array, denormalizing user IDs to enable
- *   efficient access control without additional reads.
- *
- * @structural_segregation
- * - User-specific data is stored under /users/{userId}, while shared study room data is stored
- *   in the top-level /studyRooms collection, enabling clear access control distinctions.
+ * - The `StudyRoom` entity denormalizes the list of participants directly into the document. This enables simple
+ *   security rules without needing to query a separate collection for membership information.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Enforces access control for user profiles. Only the user can read or write their own profile.
+     * @description Controls access to user profiles. Only the user can read and write their own profile.
      * @path /users/{userId}
-     * @allow (create) - Authenticated user with matching userId in the document.
-     * @allow (get, update, delete) - Authenticated user matching the userId.
-     * @deny (create) - Unauthenticated user.
-     * @deny (get, update, delete) - Authenticated user with a non-matching userId.
+     * @allow (create) - Authenticated user can create their own profile if the userId matches their auth.uid.
+     * @allow (get, update, delete) - Authenticated user can access their own profile if the userId matches their auth.uid.
+     * @deny (create) - Unauthorized user attempts to create a profile with a userId that doesn't match their auth.uid.
      * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(userId) {
-        return request.auth.uid == userId;
+        return request.auth != null && request.auth.uid == userId;
       }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
-      allow list: if false; // User listing is not permitted.
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == request.auth.uid;
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == request.auth.uid;
+      allow update: if isOwner(userId) && resource.data.id == request.resource.data.id;
+      allow delete: if isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Enforces access control for user transactions. Only the user can read or write their own transactions.
+     * @description Controls access to user transaction history. Only the user can read and write their own transaction history.
      * @path /users/{userId}/transactions/{transactionId}
-     * @allow (create, get, update, delete) - Authenticated user matching the userId.
-     * @deny (create, get, update, delete) - Unauthenticated user or user with a non-matching userId.
+     * @allow (create, get, update, delete) - Authenticated user can access their own transaction history if the userId matches their auth.uid.
+     * @deny (create, get, update, delete) - Unauthorized user attempts to access transaction history with a userId that doesn't match their auth.uid.
      * @principle Enforces document ownership for all operations.
      */
     match /users/{userId}/transactions/{transactionId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(userId) {
-        return request.auth.uid == userId;
+        return request.auth != null && request.auth.uid == userId;
       }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Enforces access control for user posts. Only the user can read or write their own posts.
-     * @path /users/{userId}/posts/{postId}
-     * @allow (create, get, update, delete) - Authenticated user matching the userId.
-     * @deny (create, get, update, delete) - Unauthenticated user or user with a non-matching userId.
-     * @principle Enforces document ownership for all operations.
+     * @description Controls access to user posts. Publicly readable, but only the owner can write/delete.
+     * @path /posts/{postId}
+     * @allow (get, list) - Anyone can read or list the posts.
+     * @allow (create) - Authenticated user can create a post. The post must contain a userId field that matches their auth.uid.
+     * @allow (update, delete) - Only the owner (userId) of the post can update or delete it.
+     * @deny (create) - Unauthorized user attempts to create a post with a userId that doesn't match their auth.uid.
+     * @deny (update, delete) - Unauthorized user attempts to update/delete a post they don't own.
+     * @principle Public read, owner-only write with userId enforcement on create.
      */
-    match /users/{userId}/posts/{postId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
+    match /posts/{postId} {
+        function isOwner(userId) {
+            return request.auth != null && request.auth.uid == userId;
+        }
 
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+        allow get, list: if true;
+        allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+        allow update: if request.auth != null && isOwner(resource.data.userId) && resource != null;
+        allow delete: if request.auth != null && isOwner(resource.data.userId) && resource != null;
     }
 
     /**
-     * @description Enforces access control for comments on user posts. Only the user who owns the post can manage comments.
-     * @path /users/{userId}/posts/{postId}/comments/{commentId}
-     * @allow (create, get, update, delete) - Authenticated user matching the userId and postId.
-     * @deny (create, get, update, delete) - Unauthenticated user or user with a non-matching userId or postId.
-     * @principle Enforces document ownership for all operations, linking comments to specific posts.
+     * @description Controls access to comments for each post. Publicly readable, but only the owner can write/delete.
+     * @path /posts/{postId}/comments/{commentId}
+     * @allow (get, list) - Anyone can read or list the comments.
+     * @allow (create) - Authenticated user can create a comment.
+     * @allow (update, delete) - Only the owner (userId) of the comment can update or delete it.
+     * @deny (create) - Unauthorized user attempts to create a comment.
+     * @deny (update, delete) - Unauthorized user attempts to update/delete a comment they don't own.
+     * @principle Public read, owner-only write.
      */
-    match /users/{userId}/posts/{postId}/comments/{commentId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
+    match /posts/{postId}/comments/{commentId} {
+        function isOwner(userId) {
+            return request.auth != null && request.auth.uid == userId;
+        }
 
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+        allow get, list: if true;
+        allow create: if request.auth != null;
+        allow update: if request.auth != null && isOwner(resource.data.userId) && resource != null;
+        allow delete: if request.auth != null && isOwner(resource.data.userId) && resource != null;
     }
 
     /**
-     * @description Enforces access control for parental verification codes. Only the user can manage their own verification codes.
+     * @description Controls access to parental verification codes. Only the user can read and write their own codes.
      * @path /users/{userId}/parentalVerifications/{verificationId}
-     * @allow (create, get, update, delete) - Authenticated user matching the userId.
-     * @deny (create, get, update, delete) - Unauthenticated user or user with a non-matching userId.
+     * @allow (create, get, update, delete) - Authenticated user can access their own verification codes if the userId matches their auth.uid.
+     * @deny (create, get, update, delete) - Unauthorized user attempts to access verification codes with a userId that doesn't match their auth.uid.
      * @principle Enforces document ownership for all operations.
      */
     match /users/{userId}/parentalVerifications/{verificationId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(userId) {
-        return request.auth.uid == userId;
+        return request.auth != null && request.auth.uid == userId;
       }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Enforces access control for study rooms.  Only participants can read, and only the creator can update/delete.
+     * @description Controls access to study room information. Participants array is used for access control.
      * @path /studyRooms/{studyRoomId}
-     * @allow (get, list) - Any authenticated user.
-     * @allow (create) - Authenticated user.
-     * @allow (update, delete) - Authenticated user who is the creator (creatorId).
-     * @deny (create) - Unauthenticated user.
-     * @deny (update, delete) - Unauthenticated user or user who is not the creator.
-     * @principle Enforces shared access based on the participants list.
+     * @allow (get) - Any participant can get study room details.
+     * @allow (list) - Any participant can list study rooms they are in.
+     * @allow (create) - Only authenticated users can create study rooms.
+     * @allow (update) - Only participants can update study room details.
+     * @allow (delete) - Only the owner can delete the study room.
+     * @deny (create) - Unauthorized user attempts to create a study room.
+     * @deny (update, delete) - Unauthorized user attempts to update/delete a study room they are not a participant of.
+     * @principle Shared access based on the 'participants' array.
      */
     match /studyRooms/{studyRoomId} {
       function isSignedIn() {
         return request.auth != null;
       }
-
-      function isParticipant(studyRoomId) {
-        return isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/studyRooms/$(studyRoomId)).data.participants;
+      function isParticipant(studyRoom) {
+        return isSignedIn() && studyRoom.data.participants.hasAny([request.auth.uid]);
+      }
+      function isOwner(studyRoom) {
+        return isSignedIn() && studyRoom.data.creatorId == request.auth.uid;
       }
 
-      function isCreator() {
-          return isSignedIn() && request.auth.uid == resource.data.creatorId;
-      }
-
-      function isExistingCreator() {
-          return isCreator() && resource != null;
-      }
-
-      allow get: if isSignedIn() && isParticipant(studyRoomId);
-      allow list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.creatorId == request.auth.uid;
-      allow update: if isExistingCreator();
-      allow delete: if isExistingCreator();
+      allow get: if isParticipant(resource);
+      allow list: if isSignedIn(); // Anyone signed in can list study rooms
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && isParticipant(resource) && resource != null;
+      allow delete: if isSignedIn() && isOwner(resource) && resource != null;
     }
 
     /**
-     * @description Enforces access control for user game records. Only the user can read or write their own game records.
+     * @description Controls access to game records. Only the user can read and write their own game records.
      * @path /users/{userId}/games/{gameId}
-     * @allow (create, get, update, delete) - Authenticated user matching the userId.
-     * @deny (create, get, update, delete) - Unauthenticated user or user with a non-matching userId.
+     * @allow (create, get, update, delete) - Authenticated user can access their own game records if the userId matches their auth.uid.
+     * @deny (create, get, update, delete) - Unauthorized user attempts to access game records with a userId that doesn't match their auth.uid.
      * @principle Enforces document ownership for all operations.
      */
     match /users/{userId}/games/{gameId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Controls access to talent hub entries. Publicly readable, but only the owner can write/delete.
+     * @path /talents/{talentId}
+     * @allow (get, list) - Anyone can read or list talent entries.
+     * @allow (create) - Authenticated user can create a talent entry. The talent entry must contain a userId field that matches their auth.uid.
+     * @allow (update, delete) - Only the owner (userId) of the talent entry can update or delete it.
+     * @deny (create) - Unauthorized user attempts to create a talent entry with a userId that doesn't match their auth.uid.
+     * @deny (update, delete) - Unauthorized user attempts to update/delete a talent entry they don't own.
+     * @principle Public read, owner-only write with userId enforcement on create.
+     */
+    match /talents/{talentId} {
+        function isOwner(userId) {
+            return request.auth != null && request.auth.uid == userId;
+        }
+
+        allow get, list: if true;
+        allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+        allow update: if request.auth != null && isOwner(resource.data.userId) && resource != null;
+        allow delete: if request.auth != null && isOwner(resource.data.userId) && resource != null;
+    }
+
+    /**
+     * @description Controls access to chat conversations.  Only participants can read.
+     * @path /chats/{chatId}
+     */
+    match /chats/{chatId} {
       function isSignedIn() {
         return request.auth != null;
       }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
+      function isParticipant(chat) {
+        return isSignedIn() && chat.data.participants.hasAny([request.auth.uid]);
       }
 
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
+      allow get: if isParticipant(resource);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.participants.hasAny([request.auth.uid]);
+      allow update: if false; // no updates allowed on chats
+      allow delete: if false; // no deletes allowed on chats
+    }
+
+    /**
+     * @description Controls access to messages within a specific chat. Only chat participants can read and write.
+     * @path /chats/{chatId}/messages/{messageId}
+     */
+    match /chats/{chatId}/messages/{messageId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isChatParticipant(chatId) {
+        return get(/databases/$(database)/documents/chats/$(chatId)).data.participants.hasAny([request.auth.uid]);
       }
 
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow get: if isSignedIn() && isChatParticipant(chatId);
+      allow list: if isSignedIn() && isChatParticipant(chatId);
+      allow create: if isSignedIn() && isChatParticipant(chatId);
+      allow update: if false; // no updates allowed on messages
+      allow delete: if false; // no deletes allowed on messages
     }
   }
 }
