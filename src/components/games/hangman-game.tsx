@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -32,7 +33,7 @@ export function HangmanGame() {
     }
   };
 
-  const isGameWon = word.split('').every(letter => guessedLetters.includes(letter));
+  const isGameWon = word && word.split('').every(letter => guessedLetters.includes(letter));
   const isGameLost = mistakes >= 6;
 
   return (
@@ -76,3 +77,11 @@ export function HangmanGame() {
                         className="h-10 w-10"
                     >
                         {letter}
+                    </Button>
+                ))}
+            </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
