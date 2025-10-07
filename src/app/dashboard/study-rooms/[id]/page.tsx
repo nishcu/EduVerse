@@ -9,15 +9,18 @@ import { useUser, useMemoFirebase, useFirestore, useDoc } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { ChatMessages } from "@/components/chat/chat-messages";
 import { ChatInput } from "@/components/chat/chat-input";
+import { useParams } from "next/navigation";
 
-export default function StudyRoomPage({ params }: { params: { id: string } }) {
+export default function StudyRoomPage() {
+    const params = useParams();
+    const roomId = params.id as string;
     const { user } = useUser();
     const firestore = useFirestore();
 
     const studyRoomRef = useMemoFirebase(() => {
-        if (!firestore || !params.id) return null;
-        return doc(firestore, "studyRooms", params.id);
-    }, [firestore, params.id]);
+        if (!firestore || !roomId) return null;
+        return doc(firestore, "studyRooms", roomId);
+    }, [firestore, roomId]);
 
     const { data: studyRoom, isLoading } = useDoc(studyRoomRef);
   
