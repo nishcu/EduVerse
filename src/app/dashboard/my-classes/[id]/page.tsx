@@ -5,10 +5,13 @@ import { ArrowLeft, CheckCircle, Circle, PlayCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { allCourses, enrollments as allEnrollments } from "@/lib/my-classes-data";
+import { allCourses } from "@/lib/my-classes-data";
 import { useParams, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useUser, useDoc, useMemoFirebase } from "@/firebase";
+import { useFirestore } from "@/firebase/provider";
+import { doc, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "firebase/firestore";
 
 
 export default function CoursePage() {
@@ -17,17 +20,48 @@ export default function CoursePage() {
     const courseId = params.id as string;
     
     const course = allCourses.find(c => c.id === courseId);
-    // In a real app, this would come from the current user's data
-    const enrollment = allEnrollments.find(e => e.courseId === courseId);
+    
+    const { user } = useUser();
+    const firestore = useFirestore();
 
-    const [completedLessons, setCompletedLessons] = useState(enrollment?.completedLessons || []);
+    const enrollmentDocRef = useMemoFirebase(() => {
+        if (!firestore || !user || !courseId) return null;
+        return doc(firestore, 'users', user.uid, 'enrollments', courseId);
+    }, [firestore, user, courseId]);
 
-    const toggleLessonCompletion = (lessonId: string) => {
-        setCompletedLessons(prev => 
-            prev.includes(lessonId) 
-                ? prev.filter(id => id !== lessonId)
-                : [...prev, lessonId]
-        );
+    const { data: enrollment, isLoading } = useDoc(enrollmentDocRef);
+
+    const [completedLessons, setCompletedLessons] = useState<string[]>([]);
+
+    useEffect(() => {
+        if (enrollment) {
+            setCompletedLessons(enrollment.completedLessons || []);
+        }
+    }, [enrollment]);
+
+    // Update lastAccessed timestamp when the user visits the page
+    useEffect(() => {
+        if (enrollmentDocRef) {
+            updateDoc(enrollmentDocRef, {
+                lastAccessed: serverTimestamp()
+            }).catch(console.error); // Best-effort update
+        }
+    }, [enrollmentDocRef]);
+
+    const toggleLessonCompletion = async (lessonId: string) => {
+        if (!enrollmentDocRef) return;
+
+        const isCompleted = completedLessons.includes(lessonId);
+        
+        if (isCompleted) {
+            await updateDoc(enrollmentDocRef, {
+                completedLessons: arrayRemove(lessonId)
+            });
+        } else {
+            await updateDoc(enrollmentDocRef, {
+                completedLessons: arrayUnion(lessonId)
+            });
+        }
     }
 
     if (!course) {
@@ -45,10 +79,8 @@ export default function CoursePage() {
     return (
     <div className="space-y-8">
       <div className="flex items-center gap-4">
-        <Button asChild variant="outline" size="icon" onClick={() => router.back()}>
-            <Link href="/dashboard/my-classes">
-                <ArrowLeft className="h-4 w-4" />
-            </Link>
+        <Button variant="outline" size="icon" onClick={() => router.back()}>
+          <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
           <h1 className="font-headline text-4xl font-bold">{course.title}</h1>
@@ -65,7 +97,19 @@ export default function CoursePage() {
                     <CardTitle>Lessons</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                    {course.lessons.map(lesson => {
+                    {isLoading && Array.from({length: course.lessons.length}).map((_, i) => (
+                        <div key={i} className="flex items-center justify-between p-4 rounded-lg bg-secondary/50">
+                            <div className="flex items-center gap-4">
+                                <Skeleton className="h-6 w-6 rounded-full" />
+                                <div className="space-y-2">
+                                    <Skeleton className="h-4 w-48" />
+                                    <Skeleton className="h-3 w-20" />
+                                </div>
+                            </div>
+                            <Skeleton className="h-10 w-10" />
+                        </div>
+                    ))}
+                    {!isLoading && course.lessons.map(lesson => {
                         const isCompleted = completedLessons.includes(lesson.id);
                         return (
                             <div key={lesson.id} 
@@ -106,3 +150,4 @@ export default function CoursePage() {
   );
 }
 
+    

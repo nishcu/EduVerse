@@ -507,6 +507,7 @@
         "userId": { "type": "string" },
         "courseId": { "type": "string" },
         "completedLessons": { "type": "array", "items": { "type": "string" } },
+        "lastAccessed": { "type": "string", "format": "date-time" },
         "completedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "userId", "courseId"]
@@ -697,7 +698,7 @@
         }
       },
       {
-        "path": "/users/{userId}/enrollments/{enrollmentId}",
+        "path": "/users/{userId}/enrollments/{courseId}",
         "definition": {
           "entityName": "Enrollment",
           "schema": { "$ref": "#/backend/entities/Enrollment" },
@@ -708,3 +709,5 @@
     "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability, aligning with the specified principles. It leverages path-based ownership for user-related data and segregates data with differing access requirements into separate collections. The structure avoids hierarchical authorization dependencies by directly associating user IDs with their respective data (transactions, posts, games), thus enabling atomic operations and simplifying security rules.\\n\\nUsers have private profiles under `/users/{userId}`. Transactions, Posts, Games are all nested under `/users/{userId}` creating simple, safe, scalable ownership.\\n\\nParental verification codes are stored separately under the user's ID to allow for independent management without affecting other user data.\\n\\nStudy rooms, due to their collaborative nature, are stored in a top-level `/studyRooms` collection. The `participants` array allows direct mapping of users to study rooms, enabling efficient queries for study rooms a user participates in.\\n\\nTalent Hub entries are in a top-level `/talents` collection for public visibility, with ownership enforced via a `userId` field within the document.\\n\\nThis structure ensures QAPs (Rules are not Filters) by segregating data based on access control. Security rules can efficiently authorize list operations without filtering data based on document content, which ensures scalability and prevents performance bottlenecks."
   }
 }
+
+    

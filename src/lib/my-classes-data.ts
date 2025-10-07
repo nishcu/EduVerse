@@ -18,6 +18,7 @@ export type Enrollment = {
     userId: string;
     courseId: string;
     completedLessons: string[];
+    lastAccessed: any; // Using `any` to accommodate Firestore ServerTimestamp
 }
 
 export const allCourses: Course[] = [
@@ -66,11 +67,15 @@ export const enrollments: Enrollment[] = [
     {
         userId: "user_1",
         courseId: "course-1",
-        completedLessons: ["lesson-1-1", "lesson-1-2"]
+        completedLessons: ["lesson-1-1", "lesson-1-2"],
+        lastAccessed: new Date(),
     },
     {
         userId: "user_1",
         courseId: "course-2",
-        completedLessons: ["lesson-2-1", "lesson-2-2", "lesson-2-3", "lesson-2-4", "lesson-2-5"]
+        completedLessons: ["lesson-2-1", "lesson-2-2", "lesson-2-3", "lesson-2-4", "lesson-2-5"],
+        lastAccessed: new Date(Date.now() - 86400000), // 1 day ago
     }
 ]
+
+    

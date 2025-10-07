@@ -1,4 +1,6 @@
 
+'use client';
+
 import {
   Card,
   CardContent,
@@ -10,46 +12,18 @@ import {
   Award,
   BookOpen,
   BrainCircuit,
-  DollarSign,
+  Coins,
   Gamepad2,
   Sparkles,
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-
-const dashboardCards = [
-  {
-    title: 'Knowledge Points',
-    value: '1,250',
-    icon: BrainCircuit,
-    description: '+50 this week',
-    color: 'text-blue-500',
-  },
-  {
-    title: 'Wallet Balance',
-    value: '$42.50',
-    icon: DollarSign,
-    description: 'View transactions',
-    link: '/dashboard/wallet',
-    color: 'text-green-500',
-  },
-  {
-    title: 'Recent Achievements',
-    value: '3',
-    icon: Award,
-    description: 'Word Ninja Master',
-    color: 'text-yellow-500',
-  },
-  {
-    title: 'Active Study Rooms',
-    value: '2',
-    icon: Users,
-    description: 'Join a room',
-    link: '/dashboard/study-rooms',
-    color: 'text-purple-500',
-  },
-];
+import { useUser, useDoc, useCollection, useMemoFirebase } from '@/firebase';
+import { doc, collection, query, orderBy, limit } from 'firebase/firestore';
+import { useFirestore } from '@/firebase/provider';
+import { Skeleton } from '@/components/ui/skeleton';
+import { allCourses } from '@/lib/my-classes-data';
 
 const featureCards = [
   { title: 'Brain Lab', icon: Sparkles, link: '/dashboard/ai-tools' },
@@ -58,32 +32,166 @@ const featureCards = [
   { title: 'Your Posts', icon: Activity, link: '/dashboard/profile' },
 ];
 
+function DashboardGreeting({ name }: { name: string | null | undefined }) {
+  return (
+    <div>
+      <h1 className="font-headline text-4xl font-bold tracking-tight">
+        Welcome back, {name || 'Learner'}!
+      </h1>
+      <p className="text-muted-foreground">
+        Here&apos;s a snapshot of your learning journey today.
+      </p>
+    </div>
+  );
+}
+
+function StatCard({ title, value, icon: Icon, description, link, color, isLoading }: {
+  title: string;
+  value: string | number;
+  icon: React.ElementType;
+  description: string;
+  link?: string;
+  color: string;
+  isLoading: boolean;
+}) {
+  return (
+    <Card className="shadow-lg transition-transform hover:scale-105">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        <Icon className={`h-5 w-5 ${color}`} />
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <>
+            <Skeleton className="h-8 w-24 mb-1" />
+            <Skeleton className="h-4 w-32" />
+          </>
+        ) : (
+          <>
+            <div className="text-3xl font-bold">{value}</div>
+            <p className="text-xs text-muted-foreground">
+              {link ? <Link href={link} className="hover:underline">{description}</Link> : description}
+            </p>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+function ContinueLearning({ userId }: { userId: string }) {
+    const firestore = useFirestore();
+
+    const latestEnrollmentQuery = useMemoFirebase(() => {
+        if (!firestore || !userId) return null;
+        return query(
+            collection(firestore, 'users', userId, 'enrollments'),
+            orderBy('lastAccessed', 'desc'),
+            limit(1)
+        );
+    }, [firestore, userId]);
+
+    const { data: latestEnrollment, isLoading } = useCollection(latestEnrollmentQuery);
+    
+    const lastCourseId = latestEnrollment?.[0]?.courseId;
+    const lastCourse = allCourses.find(c => c.id === lastCourseId);
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-between rounded-lg bg-secondary p-4">
+                <div className='flex-1'>
+                    <Skeleton className="h-5 w-48 mb-2" />
+                    <Skeleton className="h-4 w-24" />
+                </div>
+                <Skeleton className="h-10 w-24" />
+            </div>
+        )
+    }
+
+    if (!lastCourse) {
+        return (
+            <div className="flex items-center justify-between rounded-lg bg-secondary p-4">
+                <div>
+                    <h3 className="font-semibold">Explore a Course</h3>
+                    <p className="text-sm text-muted-foreground">Start your learning journey.</p>
+                </div>
+                <Button asChild><Link href="/dashboard/my-classes">Browse</Link></Button>
+            </div>
+        )
+    }
+    
+    const enrollment = latestEnrollment?.[0];
+    const progress = enrollment && lastCourse ? Math.round((enrollment.completedLessons.length / lastCourse.lessons.length) * 100) : 0;
+
+    return (
+        <div className="flex items-center justify-between rounded-lg bg-secondary p-4">
+            <div>
+                <h3 className="font-semibold">{lastCourse.title}</h3>
+                <p className="text-sm text-muted-foreground">
+                    {progress}% complete
+                </p>
+            </div>
+            <Button asChild><Link href={`/dashboard/my-classes/${lastCourse.id}`}>Resume</Link></Button>
+        </div>
+    )
+}
+
+
 export default function DashboardPage() {
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+
+  const { data: userData, isLoading: isUserDocLoading } = useDoc(userDocRef);
+
+  const isLoading = isUserLoading || isUserDocLoading;
+
+  const dashboardCards = [
+    {
+      title: 'Knowledge Points',
+      value: userData?.knowledgePoints?.toLocaleString() || '0',
+      icon: BrainCircuit,
+      description: '+0 this week',
+      color: 'text-blue-500',
+    },
+    {
+      title: 'Wallet Balance',
+      value: userData?.wallet?.toLocaleString() || '0',
+      icon: Coins,
+      description: 'View transactions',
+      link: '/dashboard/wallet',
+      color: 'text-green-500',
+    },
+    {
+      title: 'Achievements',
+      value: userData?.achievements?.length || '0',
+      icon: Award,
+      description: 'View all achievements',
+      link: '/dashboard/profile',
+      color: 'text-yellow-500',
+    },
+    // This would require a more complex query, so we'll keep it static for now
+    {
+      title: 'Active Study Rooms',
+      value: '2',
+      icon: Users,
+      description: 'Join a room',
+      link: '/dashboard/study-rooms',
+      color: 'text-purple-500',
+    },
+  ];
+
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="font-headline text-4xl font-bold tracking-tight">
-          Welcome back, Alex!
-        </h1>
-        <p className="text-muted-foreground">
-          Here&apos;s a snapshot of your learning journey today.
-        </p>
-      </div>
+      {isLoading ? <Skeleton className="h-10 w-96" /> : <DashboardGreeting name={userData?.name} />}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {dashboardCards.map((card) => (
-          <Card key={card.title} className="shadow-lg transition-transform hover:scale-105">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{card.title}</CardTitle>
-              <card.icon className={`h-5 w-5 ${card.color}`} />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">{card.value}</div>
-              <p className="text-xs text-muted-foreground">
-                {card.link ? <Link href={card.link} className="hover:underline">{card.description}</Link> : card.description}
-              </p>
-            </CardContent>
-          </Card>
+          <StatCard key={card.title} {...card} isLoading={isLoading} />
         ))}
       </div>
 
@@ -109,13 +217,7 @@ export default function DashboardPage() {
             <CardTitle className="font-headline text-2xl">Continue Learning</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-             <div className="flex items-center justify-between rounded-lg bg-secondary p-4">
-                <div>
-                    <h3 className="font-semibold">Introduction to Algebra</h3>
-                    <p className="text-sm text-muted-foreground">Lesson 3 of 10</p>
-                </div>
-                <Button asChild><Link href="/dashboard/my-classes/course-1">Resume</Link></Button>
-             </div>
+             {user && <ContinueLearning userId={user.uid} />}
              <div className="flex items-center justify-between rounded-lg bg-secondary p-4">
                 <div>
                     <h3 className="font-semibold">Word Ninja Practice</h3>
@@ -129,3 +231,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    
