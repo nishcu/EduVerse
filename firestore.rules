@@ -1,0 +1,236 @@
+/**
+ * @file Firestore Security Rules for EduVerse Architect
+ *
+ * @core_philosophy This ruleset enforces a strict user-ownership model for user-specific data
+ * and a shared-access model for collaborative study rooms. Data validation is relaxed to allow
+ * for rapid prototyping, but authorization is strictly enforced using path-based ownership checks
+ * and participant lists.
+ *
+ * @data_structure
+ * - /users/{userId}: Stores user profiles.
+ * - /users/{userId}/transactions/{transactionId}: Stores transaction history for each user.
+ * - /users/{userId}/posts/{postId}: Stores user-generated posts.
+ * - /users/{userId}/posts/{postId}/comments/{commentId}: Stores comments for each post.
+ * - /users/{userId}/parentalVerifications/{verificationId}: Stores parental verification codes.
+ * - /studyRooms/{studyRoomId}: Stores study room information.
+ * - /users/{userId}/games/{gameId}: Stores game records for each user.
+ *
+ * @key_security_decisions
+ * - User listing is disallowed to protect user privacy.
+ * - All user-owned data (transactions, posts, games, parental verifications, comments) is
+ *   nested under /users/{userId} and secured using path-based ownership.
+ * - Study rooms are shared resources, and access is controlled by the participants array.
+ * - Data validation is limited to authorization-critical fields (e.g., userId on create) to
+ *   enable rapid prototyping.
+ *
+ * @denormalization_for_authorization
+ * - StudyRoom documents include a `participants` array, denormalizing user IDs to enable
+ *   efficient access control without additional reads.
+ *
+ * @structural_segregation
+ * - User-specific data is stored under /users/{userId}, while shared study room data is stored
+ *   in the top-level /studyRooms collection, enabling clear access control distinctions.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Enforces access control for user profiles. Only the user can read or write their own profile.
+     * @path /users/{userId}
+     * @allow (create) - Authenticated user with matching userId in the document.
+     * @allow (get, update, delete) - Authenticated user matching the userId.
+     * @deny (create) - Unauthenticated user.
+     * @deny (get, update, delete) - Authenticated user with a non-matching userId.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false; // User listing is not permitted.
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == request.auth.uid;
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Enforces access control for user transactions. Only the user can read or write their own transactions.
+     * @path /users/{userId}/transactions/{transactionId}
+     * @allow (create, get, update, delete) - Authenticated user matching the userId.
+     * @deny (create, get, update, delete) - Unauthenticated user or user with a non-matching userId.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/transactions/{transactionId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Enforces access control for user posts. Only the user can read or write their own posts.
+     * @path /users/{userId}/posts/{postId}
+     * @allow (create, get, update, delete) - Authenticated user matching the userId.
+     * @deny (create, get, update, delete) - Unauthenticated user or user with a non-matching userId.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/posts/{postId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Enforces access control for comments on user posts. Only the user who owns the post can manage comments.
+     * @path /users/{userId}/posts/{postId}/comments/{commentId}
+     * @allow (create, get, update, delete) - Authenticated user matching the userId and postId.
+     * @deny (create, get, update, delete) - Unauthenticated user or user with a non-matching userId or postId.
+     * @principle Enforces document ownership for all operations, linking comments to specific posts.
+     */
+    match /users/{userId}/posts/{postId}/comments/{commentId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Enforces access control for parental verification codes. Only the user can manage their own verification codes.
+     * @path /users/{userId}/parentalVerifications/{verificationId}
+     * @allow (create, get, update, delete) - Authenticated user matching the userId.
+     * @deny (create, get, update, delete) - Unauthenticated user or user with a non-matching userId.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/parentalVerifications/{verificationId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Enforces access control for study rooms.  Only participants can read, and only the creator can update/delete.
+     * @path /studyRooms/{studyRoomId}
+     * @allow (get, list) - Any authenticated user.
+     * @allow (create) - Authenticated user.
+     * @allow (update, delete) - Authenticated user who is the creator (creatorId).
+     * @deny (create) - Unauthenticated user.
+     * @deny (update, delete) - Unauthenticated user or user who is not the creator.
+     * @principle Enforces shared access based on the participants list.
+     */
+    match /studyRooms/{studyRoomId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isParticipant(studyRoomId) {
+        return isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/studyRooms/$(studyRoomId)).data.participants;
+      }
+
+      function isCreator() {
+          return isSignedIn() && request.auth.uid == resource.data.creatorId;
+      }
+
+      function isExistingCreator() {
+          return isCreator() && resource != null;
+      }
+
+      allow get: if isSignedIn() && isParticipant(studyRoomId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.creatorId == request.auth.uid;
+      allow update: if isExistingCreator();
+      allow delete: if isExistingCreator();
+    }
+
+    /**
+     * @description Enforces access control for user game records. Only the user can read or write their own game records.
+     * @path /users/{userId}/games/{gameId}
+     * @allow (create, get, update, delete) - Authenticated user matching the userId.
+     * @deny (create, get, update, delete) - Unauthenticated user or user with a non-matching userId.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/games/{gameId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}

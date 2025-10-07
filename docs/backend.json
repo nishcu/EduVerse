@@ -1,0 +1,457 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the EduVerse Architect application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "URL of the user's avatar image.",
+          "format": "uri"
+        },
+        "age": {
+          "type": "number",
+          "description": "Age of the user."
+        },
+        "gender": {
+          "type": "string",
+          "description": "Gender of the user."
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the user."
+        },
+        "school": {
+          "type": "string",
+          "description": "School the user attends."
+        },
+        "grade": {
+          "type": "string",
+          "description": "Grade level of the user."
+        },
+        "parentEmail": {
+          "type": "string",
+          "description": "Email address of the user's parent, for parental verification.",
+          "format": "email"
+        },
+        "isParentalVerified": {
+          "type": "boolean",
+          "description": "Indicates whether the user's account has been verified by a parent."
+        },
+        "knowledgePoints": {
+          "type": "number",
+          "description": "Number of knowledge points the user has accumulated."
+        },
+        "wallet": {
+          "type": "number",
+          "description": "Amount of virtual currency in the user's wallet."
+        }
+      },
+      "required": [
+        "id",
+        "email"
+      ]
+    },
+    "Transaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Transaction",
+      "type": "object",
+      "description": "Represents a wallet transaction.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the transaction."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Transaction)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of the transaction."
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of transaction (e.g., 'earn', 'spend')."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the transaction.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "amount",
+        "type",
+        "timestamp"
+      ]
+    },
+    "Post": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Post",
+      "type": "object",
+      "description": "Represents a user-generated post.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the post."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Post)"
+        },
+        "content": {
+          "type": "string",
+          "description": "Content of the post."
+        },
+        "mediaUrl": {
+          "type": "string",
+          "description": "URL of the media attached to the post.",
+          "format": "uri"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of the post (e.g., 'text', 'video', 'question')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp of when the post was created.",
+          "format": "date-time"
+        },
+        "likes": {
+          "type": "number",
+          "description": "Number of likes the post has received."
+        },
+        "comments": {
+          "type": "array",
+          "description": "References to Comments. (Relationship: Post 1:N Comment)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "content",
+        "type",
+        "createdAt"
+      ]
+    },
+    "Comment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Comment",
+      "type": "object",
+      "description": "Represents a comment on a post.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the comment."
+        },
+        "postId": {
+          "type": "string",
+          "description": "Reference to Post. (Relationship: Post 1:N Comment)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Comment)"
+        },
+        "content": {
+          "type": "string",
+          "description": "Content of the comment."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp of when the comment was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "postId",
+        "userId",
+        "content",
+        "createdAt"
+      ]
+    },
+    "ParentalVerification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ParentalVerification",
+      "type": "object",
+      "description": "Represents a parental verification code.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the verification code."
+        },
+        "code": {
+          "type": "string",
+          "description": "The verification code."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ParentalVerification)"
+        },
+        "parentEmail": {
+          "type": "string",
+          "description": "Email address of the parent.",
+          "format": "email"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp of when the code was created.",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "description": "Timestamp of when the code expires.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "userId",
+        "parentEmail",
+        "createdAt",
+        "expiresAt"
+      ]
+    },
+    "StudyRoom": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudyRoom",
+      "type": "object",
+      "description": "Represents a study room.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the study room."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the study room."
+        },
+        "creatorId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N StudyRoom) User ID of the study room creator."
+        },
+        "participants": {
+          "type": "array",
+          "description": "References to Users. (Relationship: StudyRoom N:N User) Array of user IDs of participants in the study room.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject of the study room."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "creatorId"
+      ]
+    },
+    "Game": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Game",
+      "type": "object",
+      "description": "Represents a game record.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the game record."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Game)"
+        },
+        "gameType": {
+          "type": "string",
+          "description": "Type of game (e.g., 'focus-taps', 'word-ninja')."
+        },
+        "score": {
+          "type": "number",
+          "description": "Score achieved in the game."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the game was played.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "gameType",
+        "score",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles.  Path-based ownership enforced.  No denormalization needed as this is the root for user-specific data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/transactions/{transactionId}",
+        "definition": {
+          "entityName": "Transaction",
+          "schema": {
+            "$ref": "#/backend/entities/Transaction"
+          },
+          "description": "Stores transaction history for each user. Enforces ownership via path. No denormalization needed as access depends on user ID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "transactionId",
+              "description": "The unique identifier for the transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/posts/{postId}",
+        "definition": {
+          "entityName": "Post",
+          "schema": {
+            "$ref": "#/backend/entities/Post"
+          },
+          "description": "Stores user-generated posts. Enforces ownership via path. No denormalization needed as access depends on user ID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "postId",
+              "description": "The unique identifier for the post."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/posts/{postId}/comments/{commentId}",
+        "definition": {
+          "entityName": "Comment",
+          "schema": {
+            "$ref": "#/backend/entities/Comment"
+          },
+          "description": "Stores comments for each post. Enforces ownership and post relationship via path. No denormalization needed as access depends on user and post ID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "postId",
+              "description": "The unique identifier for the post."
+            },
+            {
+              "name": "commentId",
+              "description": "The unique identifier for the comment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/parentalVerifications/{verificationId}",
+        "definition": {
+          "entityName": "ParentalVerification",
+          "schema": {
+            "$ref": "#/backend/entities/ParentalVerification"
+          },
+          "description": "Stores parental verification codes for each user.  Enforces ownership via path. No denormalization needed as access depends on user ID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "verificationId",
+              "description": "The unique identifier for the parental verification record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/studyRooms/{studyRoomId}",
+        "definition": {
+          "entityName": "StudyRoom",
+          "schema": {
+            "$ref": "#/backend/entities/StudyRoom"
+          },
+          "description": "Stores study room information. Participants array can be used for access control.",
+          "params": [
+            {
+              "name": "studyRoomId",
+              "description": "The unique identifier for the study room."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/games/{gameId}",
+        "definition": {
+          "entityName": "Game",
+          "schema": {
+            "$ref": "#/backend/entities/Game"
+          },
+          "description": "Stores game records for each user. Enforces ownership via path. No denormalization needed as access depends on user ID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "gameId",
+              "description": "The unique identifier for the game record."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability, aligning with the specified principles. It leverages path-based ownership for user-related data and segregates data with differing access requirements into separate collections. The structure avoids hierarchical authorization dependencies by directly associating user IDs with their respective data (transactions, posts, games), thus enabling atomic operations and simplifying security rules.\n\nUsers have private profiles under `/users/{userId}`. Transactions, Posts, Games are all nested under `/users/{userId}` creating simple, safe, scalable ownership.\n\nParental verification codes are stored separately under the user's ID to allow for independent management without affecting other user data.\n\nStudy rooms, due to their collaborative nature, are stored in a top-level `/studyRooms` collection. The `participants` array allows direct mapping of users to study rooms, enabling efficient queries for study rooms a user participates in.\n\nThis structure ensures QAPs (Rules are not Filters) by segregating data based on access control. Security rules can efficiently authorize list operations without filtering data based on document content, which ensures scalability and prevents performance bottlenecks."
+  }
+}
