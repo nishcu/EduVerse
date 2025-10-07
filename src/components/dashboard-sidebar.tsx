@@ -6,6 +6,7 @@ import {
   BarChart3,
   Book,
   BookOpen,
+  Brain,
   BrainCircuit,
   Film,
   FlaskConical,
@@ -48,8 +49,8 @@ const menuItems = [
     {
       label: 'Learning',
       items: [
-        { href: '/dashboard/ai-tools', label: 'Brain Lab', icon: FlaskConical },
-        { href: '#', label: 'Brain Quest', icon: HelpCircle },
+        { href: '/dashboard/ai-tools', label: 'Brain Lab', icon: Brain },
+        { href: '/dashboard/brain-quest', label: 'Brain Quest', icon: HelpCircle },
         { href: '#', label: 'My Classes', icon: BookOpen },
         { href: '/dashboard/subjects', label: 'Subjects', icon: Book },
         { href: '/dashboard/study-rooms', label: 'Study Rooms', icon: Users },
