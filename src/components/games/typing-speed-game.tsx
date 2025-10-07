@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -27,7 +28,7 @@ export function TypingSpeedGame() {
     if (isActive && timeLeft > 0) {
       const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
       return () => clearTimeout(timer);
-    } else if (timeLeft === 0) {
+    } else if (timeLeft === 0 && isActive) {
       endGame();
     }
   }, [isActive, timeLeft]);
@@ -51,7 +52,7 @@ export function TypingSpeedGame() {
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!isActive && e.target.value.length > 0) {
+    if (!isActive && e.target.value.length > 0 && timeLeft === 60) {
         startGame();
     }
     setTypedText(e.target.value);
@@ -89,11 +90,19 @@ export function TypingSpeedGame() {
           onChange={handleInputChange}
           placeholder={isActive ? '' : "Start typing to begin..."}
           className="text-lg font-mono"
-          disabled={!isActive && timeLeft === 0}
+          disabled={!isActive && wpm > 0}
         />
 
         <Button onClick={startGame}>
             <RotateCcw className="mr-2 h-4 w-4" />
             {wpm > 0 ? 'Try Again' : 'Restart'}
         </Button>
-        {wpm > 0 && <div className="text-center text-xl
+        {wpm > 0 && !isActive && (
+            <div className="text-center text-xl font-bold p-4 bg-green-100 dark:bg-green-900/20 rounded-md">
+                Your score: {wpm} WPM!
+            </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

@@ -1,9 +1,10 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Puzzle, CheckCircle, Lightbulb } from 'lucide-react';
+import { Puzzle, CheckCircle, Lightbulb, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // Basic Sudoku logic - not a full generator/solver
@@ -110,3 +111,10 @@ export function SudokuGame() {
           <Button onClick={checkSolution}><CheckCircle className="mr-2 h-4 w-4" /> Check</Button>
           <Button variant="secondary" onClick={solveBoard}><Lightbulb className="mr-2 h-4 w-4" /> Solve</Button>
           <Button variant="outline" onClick={resetBoard}>
+            <RotateCcw className="mr-2 h-4 w-4" /> Reset
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
