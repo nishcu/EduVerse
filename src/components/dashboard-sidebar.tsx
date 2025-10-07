@@ -58,7 +58,7 @@ const menuItems = [
       label: 'Engagement',
       items: [
         { href: '#', label: 'Chat', icon: MessageSquare },
-        { href: '#', label: 'Contests', icon: Trophy },
+        { href: '/dashboard/contests', label: 'Contests', icon: Trophy },
         { href: '#', label: 'Leaderboard', icon: BarChart3 },
         { href: '/dashboard/talent-hub', label: 'Talent Hub', icon: Sparkles },
       ],
