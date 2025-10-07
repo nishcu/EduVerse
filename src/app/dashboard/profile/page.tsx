@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserPosts } from "@/components/user-posts";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { CheckCircle, Edit, GraduationCap, Languages, Mail, MapPin, School, Shield, ShieldAlert, ShieldCheck, Sprout, UserPlus, Users } from "lucide-react";
+import { CheckCircle, Edit, GraduationCap, Languages, Mail, MapPin, School, ShieldAlert, ShieldCheck, Sprout, UserPlus, Users, Swords, FlaskConical, HeartHandshake } from "lucide-react";
 import Image from "next/image";
 import { EditProfileDialog } from "@/components/edit-profile-dialog";
 
@@ -40,10 +41,10 @@ const userProfile = {
 
 const AchievementIcon = ({ icon }: { icon: string }) => {
     switch (icon) {
-        case 'Swords': return <Image src="/assets/achievements/swords.png" alt="Swords" width={48} height={48} />;
-        case 'FlaskConical': return <Image src="/assets/achievements/flask.png" alt="Flask" width={48} height={48} />;
-        case 'HeartHandshake': return <Image src="/assets/achievements/handshake.png" alt="Handshake" width={48} height={48} />;
-        default: return <Image src="/assets/achievements/default.png" alt="Achievement" width={48} height={48} />;
+        case 'Swords': return <Swords className="h-12 w-12 text-primary" />;
+        case 'FlaskConical': return <FlaskConical className="h-12 w-12 text-primary" />;
+        case 'HeartHandshake': return <HeartHandshake className="h-12 w-12 text-primary" />;
+        default: return <Award className="h-12 w-12 text-primary" />;
     }
 };
 
@@ -166,4 +167,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-

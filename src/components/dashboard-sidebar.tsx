@@ -7,9 +7,7 @@ import {
   Book,
   BookOpen,
   Brain,
-  BrainCircuit,
   Film,
-  FlaskConical,
   Gamepad2,
   Gift,
   GraduationCap,
@@ -21,7 +19,6 @@ import {
   School,
   ShieldCheck,
   ShoppingCart,
-  Sparkles,
   Trophy,
   UserCircle,
   Users,
@@ -69,26 +66,6 @@ const menuItems = [
       label: 'Recreation',
       items: [
         { href: '/dashboard/games', label: 'Games', icon: Gamepad2 },
-        {
-          href: '#',
-          label: 'Chess',
-          icon: () => (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-            >
-              <path d="M12 2a2.5 2.5 0 0 1 2.5 2.5c0 .74-.31 1.42-.82 1.91L10.5 9.5l1.5 1.5 3.18-3.18a2.5 2.5 0 0 1 4.32 1.59 2.5 2.5 0 0 1-1.23 2.17l-4.27 2.44 2 2 1.5-1.5 2.18-2.18a2.5 2.5 0 0 1 4.32 1.59 2.5 2.5 0 0 1-1.23 2.17l-5.77 3.33c-.7.4-1.5.4-2.2 0L5.23 18a2.5 2.5 0 0 1-1.23-2.17 2.5 2.5 0 0 1 4.32-1.59L10.5 12l-2-2-1.5 1.5-3.18 3.18a2.5 2.5 0 0 1-4.32-1.59A2.5 2.5 0 0 1 4.23 9.4l4.27-2.44-2-2-1.5 1.5L2.82 8.64a2.5 2.5 0 0 1-1.23-2.17 2.5 2.5 0 0 1 4.32-1.59L9.5 8.5l1.5-1.5-3.18-3.18A2.5 2.5 0 0 1 8.5 2.5 2.5 2.5 0 0 1 12 2z" />
-            </svg>
-          ),
-        },
       ],
     },
     {

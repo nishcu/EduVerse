@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -52,9 +53,9 @@ const dashboardCards = [
 
 const featureCards = [
   { title: 'Brain Lab', icon: Sparkles, link: '/dashboard/ai-tools' },
-  { title: 'My Classes', icon: BookOpen, link: '#' },
+  { title: 'My Classes', icon: BookOpen, link: '/dashboard/my-classes' },
   { title: 'Games', icon: Gamepad2, link: '/dashboard/games' },
-  { title: 'Your Posts', icon: Activity, link: '/dashboard/posts' },
+  { title: 'Your Posts', icon: Activity, link: '/dashboard/profile' },
 ];
 
 export default function DashboardPage() {
@@ -113,7 +114,7 @@ export default function DashboardPage() {
                     <h3 className="font-semibold">Introduction to Algebra</h3>
                     <p className="text-sm text-muted-foreground">Lesson 3 of 10</p>
                 </div>
-                <Button asChild><Link href="#">Resume</Link></Button>
+                <Button asChild><Link href="/dashboard/my-classes/course-1">Resume</Link></Button>
              </div>
              <div className="flex items-center justify-between rounded-lg bg-secondary p-4">
                 <div>
