@@ -1,7 +1,8 @@
+
 import { CreatePostDialog } from "@/components/create-post-dialog";
 import { PostsFeed } from "@/components/posts-feed";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { LayoutGrid, PlusCircle } from "lucide-react";
+import { LayoutGrid } from "lucide-react";
 
 export default function PostsPage() {
   return (
@@ -20,7 +21,7 @@ export default function PostsPage() {
       </div>
 
       <Tabs defaultValue="foryou" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 md:w-auto md:inline-flex">
+        <TabsList>
           <TabsTrigger value="foryou">For You</TabsTrigger>
           <TabsTrigger value="following">Following</TabsTrigger>
           <TabsTrigger value="trending">Trending</TabsTrigger>
