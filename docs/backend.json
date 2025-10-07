@@ -349,6 +349,20 @@
         "subject": {
           "type": "string",
           "description": "Subject of the study room."
+        },
+        "status": {
+            "type": "string",
+            "description": "The current status of the room.",
+            "enum": ["live", "upcoming"]
+        },
+        "maxParticipants": {
+            "type": "number",
+            "description": "Maximum number of participants allowed."
+        },
+        "startTime": {
+            "type": "string",
+            "description": "The start time for upcoming rooms.",
+            "format": "date-time"
         }
       },
       "required": [
@@ -646,6 +660,14 @@
               "description": "The unique identifier for the study room."
             }
           ]
+        }
+      },
+       {
+        "path": "/studyRooms/{studyRoomId}/messages/{messageId}",
+        "definition": {
+          "entityName": "Message",
+          "schema": { "$ref": "#/backend/entities/Message" },
+          "description": "Sub-collection for messages within a specific study room."
         }
       },
       {

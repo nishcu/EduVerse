@@ -1,11 +1,32 @@
+
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useUser, useMemoFirebase, useFirestore, useDoc } from "@/firebase";
+import { doc } from "firebase/firestore";
+import { ChatMessages } from "@/components/chat/chat-messages";
+import { ChatInput } from "@/components/chat/chat-input";
 
 export default function StudyRoomPage({ params }: { params: { id: string } }) {
+    const { user } = useUser();
+    const firestore = useFirestore();
+
+    const studyRoomRef = useMemoFirebase(() => {
+        if (!firestore || !params.id) return null;
+        return doc(firestore, "studyRooms", params.id);
+    }, [firestore, params.id]);
+
+    const { data: studyRoom, isLoading } = useDoc(studyRoomRef);
+  
+    if (!user) {
+        return <div>Loading...</div>
+    }
+
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col h-[calc(100vh_-_theme(spacing.24))] space-y-4">
       <div className="flex items-center gap-4">
         <Button asChild variant="outline" size="icon">
           <Link href="/dashboard/study-rooms">
@@ -13,22 +34,16 @@ export default function StudyRoomPage({ params }: { params: { id: string } }) {
           </Link>
         </Button>
         <div>
-          <h1 className="font-headline text-4xl font-bold">Study Room</h1>
+          <h1 className="font-headline text-2xl md:text-4xl font-bold">{isLoading ? 'Loading...' : studyRoom?.name}</h1>
           <p className="text-muted-foreground">
-            Welcome to room #{params.id}.
+            Welcome to the {studyRoom?.subject} study room.
           </p>
         </div>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Under Construction</CardTitle>
-          <CardDescription>This study room is currently being built.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-64">
-            <p className="text-lg">Chat, collaboration tools, and more are coming soon!</p>
-            <p>Imagine a shared whiteboard, live chat, and resource sharing right here.</p>
-          </div>
+      <Card className="flex-1 flex flex-col">
+        <CardContent className="p-0 flex-1 flex flex-col">
+            <ChatMessages chatRef={studyRoomRef} currentUser={user} />
+            <ChatInput chatRef={studyRoomRef} currentUser={user} />
         </CardContent>
       </Card>
     </div>

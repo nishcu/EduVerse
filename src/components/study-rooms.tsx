@@ -1,23 +1,24 @@
+
 'use client';
 
-import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { RoomCard } from './room-card';
-
-const mockRooms = [
-  { id: '1', name: 'Quantum Physics Discussion', subject: 'Physics', status: 'live', participants: 12, maxParticipants: 20, isParticipant: true },
-  { id: '2', name: 'Shakespearean Sonnets Analysis', subject: 'English', status: 'live', participants: 8, maxParticipants: 15, isParticipant: false },
-  { id: '3', name: 'Algebra II Problem Solving Session', subject: 'Mathematics', status: 'upcoming', startTime: '7:00 PM', participants: 4, maxParticipants: 25 },
-  { id: '4', name: 'WWII History Debate Prep', subject: 'History', status: 'upcoming', startTime: 'Tomorrow, 5:00 PM', participants: 6, maxParticipants: 15 },
-  { id: '5', name: 'React Hooks Workshop', subject: 'Computer Science', status: 'live', participants: 18, maxParticipants: 20, isParticipant: false },
-];
-
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where, orderBy } from 'firebase/firestore';
+import { Skeleton } from './ui/skeleton';
 
 export function StudyRooms() {
-  const [rooms] = useState(mockRooms);
+  const firestore = useFirestore();
 
-  const liveRooms = rooms.filter(room => room.status === 'live');
-  const upcomingRooms = rooms.filter(room => room.status === 'upcoming');
+  const roomsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'studyRooms'), orderBy('status', 'desc'));
+  }, [firestore]);
+
+  const { data: rooms, isLoading } = useCollection(roomsQuery);
+
+  const liveRooms = rooms?.filter(room => room.status === 'live');
+  const upcomingRooms = rooms?.filter(room => room.status === 'upcoming');
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -29,11 +30,34 @@ export function StudyRooms() {
     }
   };
 
+  if (isLoading) {
+    return (
+        <div className="space-y-12">
+            <div>
+                <Skeleton className="h-8 w-48 mb-6" />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {Array.from({length: 3}).map((_, i) => (
+                        <CardSkeleton key={i} />
+                    ))}
+                </div>
+            </div>
+            <div>
+                <Skeleton className="h-8 w-48 mb-6" />
+                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {Array.from({length: 2}).map((_, i) => (
+                        <CardSkeleton key={i} />
+                    ))}
+                </div>
+            </div>
+        </div>
+    )
+  }
+
   return (
     <div className="space-y-12">
       <div>
         <h2 className="font-headline text-3xl font-bold mb-6">Live Now</h2>
-        {liveRooms.length > 0 ? (
+        {liveRooms && liveRooms.length > 0 ? (
           <motion.div
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
             variants={containerVariants}
@@ -41,7 +65,7 @@ export function StudyRooms() {
             animate="visible"
           >
             {liveRooms.map(room => (
-              <RoomCard key={room.id} room={room} />
+              <RoomCard key={room.id} room={{...room, participants: room.participants.length}} />
             ))}
           </motion.div>
         ) : (
@@ -51,7 +75,7 @@ export function StudyRooms() {
 
       <div>
         <h2 className="font-headline text-3xl font-bold mb-6">Upcoming</h2>
-        {upcomingRooms.length > 0 ? (
+        {upcomingRooms && upcomingRooms.length > 0 ? (
            <motion.div
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
             variants={containerVariants}
@@ -59,7 +83,7 @@ export function StudyRooms() {
             animate="visible"
           >
             {upcomingRooms.map(room => (
-              <RoomCard key={room.id} room={room} />
+              <RoomCard key={room.id} room={{...room, participants: room.participants.length}} />
             ))}
           </motion.div>
         ) : (
@@ -68,4 +92,17 @@ export function StudyRooms() {
       </div>
     </div>
   );
+}
+
+function CardSkeleton() {
+    return (
+        <div className="space-y-4 p-6 border rounded-lg">
+            <Skeleton className="h-5 w-3/4" />
+            <Skeleton className="h-4 w-1/4" />
+            <div className="flex justify-between pt-4">
+                <Skeleton className="h-4 w-2/5" />
+                <Skeleton className="h-10 w-full mt-4" />
+            </div>
+        </div>
+    )
 }
