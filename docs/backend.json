@@ -18,11 +18,31 @@
         },
         "name": {
           "type": "string",
-          "description": "Full name of the user."
+          "description": "Full name or display name of the user."
         },
         "handle": {
           "type": "string",
           "description": "The user's unique username or handle."
+        },
+        "bio": {
+            "type": "string",
+            "description": "A short biography or description about the user."
+        },
+        "role": {
+            "type": "string",
+            "description": "The user's role on the platform.",
+            "enum": ["student", "tutor", "parent", "admin"]
+        },
+        "willingToTutor": {
+            "type": "boolean",
+            "description": "Indicates if the user is available for tutoring."
+        },
+        "medium": {
+            "type": "array",
+            "description": "Languages the user is proficient in.",
+            "items": {
+                "type": "string"
+            }
         },
         "avatarUrl": {
           "type": "string",
@@ -65,6 +85,25 @@
         "wallet": {
           "type": "number",
           "description": "Amount of virtual currency in the user's wallet."
+        },
+        "subscription": {
+            "type": "string",
+            "description": "The user's subscription level.",
+            "enum": ["free", "premium"]
+        },
+        "achievements": {
+            "type": "array",
+            "description": "A list of achievements unlocked by the user.",
+            "items": {
+                "type": "string"
+            }
+        },
+        "subjects": {
+            "type": "array",
+            "description": "Subjects of interest for the user.",
+            "items": {
+                "type": "string"
+            }
         }
       },
       "required": [
