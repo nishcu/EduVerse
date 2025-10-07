@@ -65,6 +65,30 @@
       "description": "Abstract background for hero section",
       "imageUrl": "https://images.unsplash.com/photo-1635184550921-646a779fdea3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YWJzdHJhY3QlMjBlZHVjYXRpb258ZW58MHx8fHwxNzU5NzY5MjA4fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "abstract education"
+    },
+    {
+      "id": "item1",
+      "description": "Shop item 1 placeholder",
+      "imageUrl": "https://picsum.photos/seed/item1/400/300",
+      "imageHint": "galaxy background"
+    },
+    {
+      "id": "item2",
+      "description": "Shop item 2 placeholder",
+      "imageUrl": "https://picsum.photos/seed/item2/400/300",
+      "imageHint": "golden crown"
+    },
+    {
+      "id": "item3",
+      "description": "Shop item 3 placeholder",
+      "imageUrl": "https://picsum.photos/seed/item3/400/300",
+      "imageHint": "gladiator helmet"
+    },
+    {
+      "id": "item4",
+      "description": "Shop item 4 placeholder",
+      "imageUrl": "https://picsum.photos/seed/item4/400/300",
+      "imageHint": "quill pen"
     }
   ]
 }
