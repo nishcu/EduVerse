@@ -32,6 +32,8 @@ export default function SignupPage() {
     const password = formData.get('password') as string;
     
     try {
+      // We are not saving the other form fields to auth, that will be handled later
+      // when we set up user profiles in Firestore.
       await initiateEmailSignUp(auth, email, password);
     } catch (error) {
       let title = 'An unknown error occurred';
@@ -86,6 +88,10 @@ export default function SignupPage() {
             <div className="grid gap-2">
               <Label htmlFor="full-name">Full Name</Label>
               <Input id="full-name" name="full-name" placeholder="John Doe" required />
+            </div>
+             <div className="grid gap-2">
+              <Label htmlFor="handle">Username</Label>
+              <Input id="handle" name="handle" placeholder="your-unique-username" required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
