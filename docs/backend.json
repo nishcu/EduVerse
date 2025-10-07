@@ -427,6 +427,46 @@
         "title",
         "createdAt"
       ]
+    },
+    "Chat": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Chat",
+      "type": "object",
+      "description": "Represents a chat conversation between two or more users.",
+      "properties": {
+        "id": { "type": "string" },
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "participantInfo": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "userId": { "type": "string" },
+              "name": { "type": "string" },
+              "avatarUrl": { "type": "string", "format": "uri" }
+            }
+          } 
+        },
+        "lastMessage": { "type": "string" },
+        "lastSenderId": { "type": "string" },
+        "lastTimestamp": { "type": "string", "format": "date-time" },
+        "unreadCounts": { "type": "object" }
+      },
+      "required": ["id", "participants", "participantInfo"]
+    },
+    "Message": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a single message within a chat.",
+      "properties": {
+        "id": { "type": "string" },
+        "chatId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "chatId", "senderId", "text", "timestamp"]
     }
   },
   "auth": {
@@ -580,8 +620,26 @@
             }
           ]
         }
+      },
+      {
+        "path": "/chats/{chatId}",
+        "definition": {
+          "entityName": "Chat",
+          "schema": { "$ref": "#/backend/entities/Chat" },
+          "description": "Top-level collection for chat conversations."
+        }
+      },
+      {
+        "path": "/chats/{chatId}/messages/{messageId}",
+        "definition": {
+          "entityName": "Message",
+          "schema": { "$ref": "#/backend/entities/Message" },
+          "description": "Sub-collection for messages within a specific chat."
+        }
       }
     ],
     "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability, aligning with the specified principles. It leverages path-based ownership for user-related data and segregates data with differing access requirements into separate collections. The structure avoids hierarchical authorization dependencies by directly associating user IDs with their respective data (transactions, posts, games), thus enabling atomic operations and simplifying security rules.\\n\\nUsers have private profiles under `/users/{userId}`. Transactions, Posts, Games are all nested under `/users/{userId}` creating simple, safe, scalable ownership.\\n\\nParental verification codes are stored separately under the user's ID to allow for independent management without affecting other user data.\\n\\nStudy rooms, due to their collaborative nature, are stored in a top-level `/studyRooms` collection. The `participants` array allows direct mapping of users to study rooms, enabling efficient queries for study rooms a user participates in.\\n\\nTalent Hub entries are in a top-level `/talents` collection for public visibility, with ownership enforced via a `userId` field within the document.\\n\\nThis structure ensures QAPs (Rules are not Filters) by segregating data based on access control. Security rules can efficiently authorize list operations without filtering data based on document content, which ensures scalability and prevents performance bottlenecks."
   }
 }
+
+    
