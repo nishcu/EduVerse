@@ -44,10 +44,6 @@ const GenerateCreativeTasksOutputSchema = z.object({
 });
 export type GenerateCreativeTasksOutput = z.infer<typeof GenerateCreativeTasksOutputSchema>;
 
-export async function generateCreativeTasks(input: GenerateCreativeTasksInput): Promise<GenerateCreativeTasksOutput> {
-  return generateCreativeTasksFlow(input);
-}
-
 const generateCreativeTasksPrompt = ai.definePrompt({
   name: 'generateCreativeTasksPrompt',
   input: {schema: GenerateCreativeTasksInputSchema},
@@ -75,6 +71,14 @@ const generateCreativeTasksFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await generateCreativeTasksPrompt(input);
-    return output!;
+    if (!output) {
+      throw new Error("Failed to generate creative task.");
+    }
+    return output;
   }
 );
+
+
+export async function generateCreativeTasks(input: GenerateCreativeTasksInput): Promise<GenerateCreativeTasksOutput> {
+  return generateCreativeTasksFlow(input);
+}
