@@ -8,9 +8,9 @@ import { Progress } from '@/components/ui/progress';
 import { CheckCircle, Flag, Map, Rocket, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 
-const BRAIN_QUEST_STORAGE_KEY = 'brain_quest_progress';
+export const BRAIN_QUEST_STORAGE_KEY = 'brain_quest_progress';
 
-const questRegions = [
+export const questRegions = [
   { id: 'history', name: 'The Historian\'s Odyssey' },
   { id: 'science', name: 'The Scientist\'s Endeavor' },
   { id: 'math', name: 'The Mathematician\'s Paradox' },
@@ -28,15 +28,6 @@ export default function BrainQuestPage() {
       setProgress(JSON.parse(savedProgress));
     }
   }, []);
-
-  const handleRegionComplete = (regionId: string) => {
-    const newProgress = progress.includes(regionId)
-      ? progress.filter(id => id !== regionId)
-      : [...progress, regionId];
-    
-    setProgress(newProgress);
-    localStorage.setItem(BRAIN_QUEST_STORAGE_KEY, JSON.stringify(newProgress));
-  };
 
   const resetProgress = () => {
     setProgress([]);
@@ -95,7 +86,7 @@ export default function BrainQuestPage() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="font-headline text-xl">{region.name}</CardTitle>
-                  <Flag className="h-6 w-6 text-primary" />
+                  {isCompleted ? <CheckCircle className="h-6 w-6 text-green-500" /> : <Flag className="h-6 w-6 text-primary" />}
                 </div>
               </CardHeader>
               <CardContent>
@@ -104,19 +95,11 @@ export default function BrainQuestPage() {
                 </p>
               </CardContent>
               <CardFooter className="flex-col items-stretch gap-2">
-                 {/* This button is for demonstration to toggle completion state */}
-                <Button onClick={() => handleRegionComplete(region.id)} variant={isCompleted ? "secondary" : "default"}>
-                    {isCompleted ? <CheckCircle className="mr-2 h-4 w-4" /> : null}
-                    {isCompleted ? 'Region Conquered' : 'Start Quest'}
-                </Button>
-                 {/* In a real app, you would navigate to the quest page */}
-                 {/* 
-                 <Button asChild variant="default">
+                 <Button asChild variant={isCompleted ? "secondary" : "default"}>
                     <Link href={`/dashboard/brain-quest/${region.id}`}>
                         {isCompleted ? 'Review Quest' : 'Start Quest'}
                     </Link>
                  </Button> 
-                 */}
               </CardFooter>
             </Card>
           );
