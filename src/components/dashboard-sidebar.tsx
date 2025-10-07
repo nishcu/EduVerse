@@ -104,8 +104,8 @@ const menuItems = [
     {
       label: 'Account',
       items: [
-        { href: '#', label: 'Student', icon: GraduationCap },
-        { href: '#', label: 'Parent', icon: HeartHandshake },
+        { href: '/dashboard', label: 'Student', icon: GraduationCap },
+        { href: '/dashboard/parental-controls', label: 'Parent', icon: HeartHandshake },
         { href: '/dashboard/parental-controls', label: 'Parental Controls', icon: ShieldCheck },
       ],
     },
