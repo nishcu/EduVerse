@@ -129,31 +129,30 @@ export function DashboardSidebar() {
                   <SidebarMenu className="py-2">
                     {item.items.map((subItem) => (
                       <SidebarMenuItem key={subItem.label}>
-                        <Link href={subItem.href} passHref legacyBehavior>
-                          <SidebarMenuButton
-                            isActive={pathname === subItem.href}
-                            asChild
-                          >
-                            <a>
-                              <subItem.icon />
-                              <span>{subItem.label}</span>
-                            </a>
-                          </SidebarMenuButton>
-                        </Link>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={pathname === subItem.href}
+                        >
+                          <Link href={subItem.href}>
+                            <subItem.icon />
+                            <span>{subItem.label}</span>
+                          </Link>
+                        </SidebarMenuButton>
                       </SidebarMenuItem>
                     ))}
                   </SidebarMenu>
                 </div>
               ) : (
                 <SidebarMenuItem>
-                  <Link href={item.href!} passHref legacyBehavior>
-                    <SidebarMenuButton isActive={pathname === item.href} asChild>
-                      <a>
-                        <item.icon />
-                        <span>{item.label}</span>
-                      </a>
-                    </SidebarMenuButton>
-                  </Link>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === item.href}
+                  >
+                    <Link href={item.href!}>
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
             </div>
