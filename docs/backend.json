@@ -467,6 +467,49 @@
         "timestamp": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "chatId", "senderId", "text", "timestamp"]
+    },
+    "Course": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Course",
+      "type": "object",
+      "description": "Represents an educational course.",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "subject": { "type": "string" },
+        "tutorId": { "type": "string" }
+      },
+      "required": ["id", "title", "subject"]
+    },
+    "Lesson": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Lesson",
+      "type": "object",
+      "description": "Represents a single lesson within a course.",
+      "properties": {
+        "id": { "type": "string" },
+        "courseId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "videoUrl": { "type": "string", "format": "uri" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "courseId", "title", "order"]
+    },
+    "Enrollment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Enrollment",
+      "type": "object",
+      "description": "Links a user to a course and tracks their progress.",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "completedLessons": { "type": "array", "items": { "type": "string" } },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "courseId"]
     }
   },
   "auth": {
@@ -636,10 +679,32 @@
           "schema": { "$ref": "#/backend/entities/Message" },
           "description": "Sub-collection for messages within a specific chat."
         }
+      },
+      {
+        "path": "/courses/{courseId}",
+        "definition": {
+          "entityName": "Course",
+          "schema": { "$ref": "#/backend/entities/Course" },
+          "description": "Stores course information. Publicly readable."
+        }
+      },
+      {
+        "path": "/courses/{courseId}/lessons/{lessonId}",
+        "definition": {
+          "entityName": "Lesson",
+          "schema": { "$ref": "#/backend/entities/Lesson" },
+          "description": "Stores lessons for each course. Publicly readable."
+        }
+      },
+      {
+        "path": "/users/{userId}/enrollments/{enrollmentId}",
+        "definition": {
+          "entityName": "Enrollment",
+          "schema": { "$ref": "#/backend/entities/Enrollment" },
+          "description": "Stores user enrollments and progress. Path-based ownership."
+        }
       }
     ],
     "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability, aligning with the specified principles. It leverages path-based ownership for user-related data and segregates data with differing access requirements into separate collections. The structure avoids hierarchical authorization dependencies by directly associating user IDs with their respective data (transactions, posts, games), thus enabling atomic operations and simplifying security rules.\\n\\nUsers have private profiles under `/users/{userId}`. Transactions, Posts, Games are all nested under `/users/{userId}` creating simple, safe, scalable ownership.\\n\\nParental verification codes are stored separately under the user's ID to allow for independent management without affecting other user data.\\n\\nStudy rooms, due to their collaborative nature, are stored in a top-level `/studyRooms` collection. The `participants` array allows direct mapping of users to study rooms, enabling efficient queries for study rooms a user participates in.\\n\\nTalent Hub entries are in a top-level `/talents` collection for public visibility, with ownership enforced via a `userId` field within the document.\\n\\nThis structure ensures QAPs (Rules are not Filters) by segregating data based on access control. Security rules can efficiently authorize list operations without filtering data based on document content, which ensures scalability and prevents performance bottlenecks."
   }
 }
-
-    
