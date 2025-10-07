@@ -2,28 +2,58 @@
 'use client';
 
 import { GenerateTaskForm } from "@/components/generate-task-form";
-import { Sparkles, Brain, CheckCircle, Trophy } from "lucide-react";
+import { Sparkles, Brain, CheckCircle, Trophy, Gamepad2, ALargeSmall, Hash } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { FocusTapsGame } from "@/components/games/focus-taps-game";
+import { WordShuffleGame } from "@/components/games/word-shuffle-game";
+import { MathQuizGame } from "@/components/games/math-quiz-game";
+import type { Game } from "@/components/games/game-card";
 
-const DAILY_SESSION_GAMES = [
-  { id: 'focus-taps', name: 'Focus Taps' },
-  { id: 'word-ninja', name: 'Word Ninja' },
-  { id: 'algebra-challenge', name: 'Algebra Challenge' },
+const DAILY_SESSION_GAMES: Game[] = [
+  { 
+    id: 'focus-taps', 
+    title: 'Focus Taps', 
+    description: 'Click the target as fast as you can to improve focus.',
+    icon: Gamepad2, 
+    component: <FocusTapsGame />,
+  },
+  { 
+    id: 'word-shuffle', 
+    title: 'Word Shuffle', 
+    description: 'Unscramble the letters to find the hidden word.',
+    icon: ALargeSmall,
+    component: <WordShuffleGame />,
+  },
+  { 
+    id: 'math-quiz', 
+    title: 'Math Quiz', 
+    description: 'Solve math problems against the clock.',
+    icon: Hash,
+    component: <MathQuizGame />,
+  },
 ];
 
 function DailySession() {
   const [completedGames, setCompletedGames] = useState<string[]>([]);
+  const [activeGame, setActiveGame] = useState<Game | null>(null);
+  
   const allGamesCompleted = completedGames.length === DAILY_SESSION_GAMES.length;
 
-  const toggleGameCompletion = (gameId: string) => {
-    setCompletedGames(prev => 
-      prev.includes(gameId) ? prev.filter(id => id !== gameId) : [...prev, gameId]
-    );
+  const handlePlayGame = (game: Game) => {
+    setActiveGame(game);
   };
+  
+  const handleGameComplete = (gameId: string) => {
+    if(!completedGames.includes(gameId)) {
+        setCompletedGames(prev => [...prev, gameId]);
+    }
+     setActiveGame(null);
+  }
 
   const progress = (completedGames.length / DAILY_SESSION_GAMES.length) * 100;
 
@@ -40,39 +70,62 @@ function DailySession() {
   }
 
   return (
-    <Card className="shadow-lg">
-      <CardHeader>
-        <CardTitle className="font-headline text-2xl">Your Daily Session</CardTitle>
-        <p className="text-muted-foreground">Complete these {DAILY_SESSION_GAMES.length} games to sharpen your mind and earn bonus points!</p>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-2">
-            <div className="flex justify-between items-center text-sm text-muted-foreground">
-                <span>Progress</span>
-                <span>{completedGames.length} / {DAILY_SESSION_GAMES.length} Completed</span>
-            </div>
-            <Progress value={progress} />
-        </div>
-        <div className="space-y-3">
-          {DAILY_SESSION_GAMES.map(game => {
-            const isCompleted = completedGames.includes(game.id);
-            return (
-              <Button
-                key={game.id}
-                variant={isCompleted ? "secondary" : "outline"}
-                className="w-full justify-start text-left h-auto py-3"
-                onClick={() => toggleGameCompletion(game.id)}
-              >
-                <div className="flex items-center justify-between w-full">
-                    <span className="font-medium">{game.name}</span>
-                    {isCompleted && <CheckCircle className="h-5 w-5 text-green-500" />}
+    <>
+      <Card className="shadow-lg">
+        <CardHeader>
+          <CardTitle className="font-headline text-2xl">Your Daily Session</CardTitle>
+          <p className="text-muted-foreground">Complete these {DAILY_SESSION_GAMES.length} games to sharpen your mind and earn bonus points!</p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+              <div className="flex justify-between items-center text-sm text-muted-foreground">
+                  <span>Progress</span>
+                  <span>{completedGames.length} / {DAILY_SESSION_GAMES.length} Completed</span>
+              </div>
+              <Progress value={progress} />
+          </div>
+          <div className="space-y-3">
+            {DAILY_SESSION_GAMES.map(game => {
+              const isCompleted = completedGames.includes(game.id);
+              return (
+                <Button
+                  key={game.id}
+                  variant={isCompleted ? "secondary" : "outline"}
+                  className="w-full justify-start text-left h-auto py-3"
+                  onClick={() => handlePlayGame(game)}
+                  disabled={isCompleted}
+                >
+                  <div className="flex items-center justify-between w-full">
+                      <span className="font-medium">{game.title}</span>
+                      {isCompleted ? <CheckCircle className="h-5 w-5 text-green-500" /> : <game.icon className="h-5 w-5 text-muted-foreground" />}
+                  </div>
+                </Button>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+       <Sheet open={!!activeGame} onOpenChange={(isOpen) => !isOpen && setActiveGame(null)}>
+        <SheetContent className="w-full sm:max-w-3xl h-full flex flex-col">
+          {activeGame && (
+            <>
+              <SheetHeader>
+                <SheetTitle className="font-headline text-2xl">{activeGame.title}</SheetTitle>
+                <SheetDescription>{activeGame.description}</SheetDescription>
+              </SheetHeader>
+              <div className="flex-1 overflow-y-auto p-4">
+                <div className="h-full w-full">
+                    {activeGame.component}
                 </div>
-              </Button>
-            );
-          })}
-        </div>
-      </CardContent>
-    </Card>
+              </div>
+               <div className="p-4 border-t">
+                    <Button onClick={() => handleGameComplete(activeGame.id)}>Mark as Complete & Close</Button>
+                </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }
 

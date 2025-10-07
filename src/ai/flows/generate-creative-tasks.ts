@@ -73,7 +73,7 @@ const generateCreativeTasksFlow = ai.defineFlow(
   async input => {
     const {output} = await generateCreativeTasksPrompt(input);
     if (!output) {
-      throw new Error("Failed to generate creative task.");
+      throw new Error("The AI model failed to generate a task. Please try again with a different topic or input.");
     }
     return output;
   }
