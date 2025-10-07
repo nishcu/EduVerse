@@ -37,6 +37,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from './logo';
 import { Button } from './ui/button';
+import { Card, CardContent } from './ui/card';
 
 const menuItems = [
     { href: '/dashboard', label: 'Dashboard', icon: LayoutGrid },
