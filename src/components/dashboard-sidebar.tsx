@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -59,7 +60,7 @@ const menuItems = [
         { href: '#', label: 'Chat', icon: MessageSquare },
         { href: '#', label: 'Contests', icon: Trophy },
         { href: '#', label: 'Leaderboard', icon: BarChart3 },
-        { href: '#', label: 'Talent Hub', icon: Sparkles },
+        { href: '/dashboard/talent-hub', label: 'Talent Hub', icon: Sparkles },
       ],
     },
     {

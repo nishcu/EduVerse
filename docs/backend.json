@@ -373,6 +373,60 @@
         "score",
         "timestamp"
       ]
+    },
+    "TalentEntry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TalentEntry",
+      "type": "object",
+      "description": "Represents a single entry in the Talent Hub.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the talent entry."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who created this entry."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the talent entry."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the talent."
+        },
+        "mediaUrl": {
+          "type": "string",
+          "description": "URL of the uploaded image or video.",
+          "format": "uri"
+        },
+        "likes": {
+          "type": "array",
+          "description": "An array of user IDs who have liked this entry.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "comments": {
+          "type": "array",
+          "description": "An array of comment IDs related to this entry.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp of when the entry was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "createdAt"
+      ]
     }
   },
   "auth": {
@@ -510,8 +564,24 @@
             }
           ]
         }
+      },
+      {
+        "path": "/talents/{talentId}",
+        "definition": {
+          "entityName": "TalentEntry",
+          "schema": {
+            "$ref": "#/backend/entities/TalentEntry"
+          },
+          "description": "Stores talent hub entries. Publicly readable, but only the owner can write/delete.",
+          "params": [
+            {
+              "name": "talentId",
+              "description": "The unique identifier for the talent entry."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability, aligning with the specified principles. It leverages path-based ownership for user-related data and segregates data with differing access requirements into separate collections. The structure avoids hierarchical authorization dependencies by directly associating user IDs with their respective data (transactions, posts, games), thus enabling atomic operations and simplifying security rules.\\n\\nUsers have private profiles under `/users/{userId}`. Transactions, Posts, Games are all nested under `/users/{userId}` creating simple, safe, scalable ownership.\\n\\nParental verification codes are stored separately under the user's ID to allow for independent management without affecting other user data.\\n\\nStudy rooms, due to their collaborative nature, are stored in a top-level `/studyRooms` collection. The `participants` array allows direct mapping of users to study rooms, enabling efficient queries for study rooms a user participates in.\\n\\nThis structure ensures QAPs (Rules are not Filters) by segregating data based on access control. Security rules can efficiently authorize list operations without filtering data based on document content, which ensures scalability and prevents performance bottlenecks."
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability, aligning with the specified principles. It leverages path-based ownership for user-related data and segregates data with differing access requirements into separate collections. The structure avoids hierarchical authorization dependencies by directly associating user IDs with their respective data (transactions, posts, games), thus enabling atomic operations and simplifying security rules.\\n\\nUsers have private profiles under `/users/{userId}`. Transactions, Posts, Games are all nested under `/users/{userId}` creating simple, safe, scalable ownership.\\n\\nParental verification codes are stored separately under the user's ID to allow for independent management without affecting other user data.\\n\\nStudy rooms, due to their collaborative nature, are stored in a top-level `/studyRooms` collection. The `participants` array allows direct mapping of users to study rooms, enabling efficient queries for study rooms a user participates in.\\n\\nTalent Hub entries are in a top-level `/talents` collection for public visibility, with ownership enforced via a `userId` field within the document.\\n\\nThis structure ensures QAPs (Rules are not Filters) by segregating data based on access control. Security rules can efficiently authorize list operations without filtering data based on document content, which ensures scalability and prevents performance bottlenecks."
   }
 }

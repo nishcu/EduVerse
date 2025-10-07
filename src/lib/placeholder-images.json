@@ -19,10 +19,40 @@
       "imageHint": "man artist"
     },
     {
+      "id": "user-avatar-3",
+      "description": "User avatar for a musician",
+      "imageUrl": "https://picsum.photos/seed/user3/100/100",
+      "imageHint": "woman musician"
+    },
+    {
+      "id": "user-avatar-4",
+      "description": "User avatar for a chef",
+      "imageUrl": "https://picsum.photos/seed/user4/100/100",
+      "imageHint": "man chef"
+    },
+    {
       "id": "post-image-1",
       "description": "Drawing of the Roman Colosseum",
       "imageUrl": "https://picsum.photos/seed/colosseum/600/400",
       "imageHint": "drawing colosseum"
+    },
+    {
+      "id": "talent-singing",
+      "description": "A person singing",
+      "imageUrl": "https://picsum.photos/seed/singing/600/400",
+      "imageHint": "person singing"
+    },
+    {
+      "id": "talent-painting",
+      "description": "A person painting on a canvas",
+      "imageUrl": "https://picsum.photos/seed/painting/600/400",
+      "imageHint": "person painting"
+    },
+    {
+      "id": "talent-cooking",
+      "description": "A chef preparing a meal",
+      "imageUrl": "https://picsum.photos/seed/cooking/600/400",
+      "imageHint": "chef cooking"
     },
     {
       "id": "hero-background",
