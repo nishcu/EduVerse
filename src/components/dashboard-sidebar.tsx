@@ -95,7 +95,7 @@ const menuItems = [
       label: 'Marketplace',
       items: [
         { href: '/dashboard/wallet', label: 'Wallet', icon: Wallet },
-        { href: '#', label: 'Rewards', icon: Gift },
+        { href: '/dashboard/rewards', label: 'Rewards', icon: Gift },
         { href: '#', label: 'Shop', icon: ShoppingCart },
         { href: '/dashboard/tutors', label: 'Tutors', icon: School },
         { href: '#', label: 'Partners', icon: Handshake },
