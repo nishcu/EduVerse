@@ -82,20 +82,20 @@ export default function BrainQuestPage() {
         {questRegions.map((region) => {
           const isCompleted = progress.includes(region.id);
           return (
-            <Card key={region.id} className="shadow-md hover:shadow-xl transition-shadow">
+            <Card key={region.id} className="shadow-md hover:shadow-xl transition-shadow flex flex-col">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="font-headline text-xl">{region.name}</CardTitle>
                   {isCompleted ? <CheckCircle className="h-6 w-6 text-green-500" /> : <Flag className="h-6 w-6 text-primary" />}
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="flex-grow">
                 <p className="text-sm text-muted-foreground">
                     {isCompleted ? "You have conquered this region." : "Challenges await you here."}
                 </p>
               </CardContent>
-              <CardFooter className="flex-col items-stretch gap-2">
-                 <Button asChild variant={isCompleted ? "secondary" : "default"}>
+              <CardFooter>
+                 <Button asChild variant={isCompleted ? "secondary" : "default"} className="w-full">
                     <Link href={`/dashboard/brain-quest/${region.id}`}>
                         {isCompleted ? 'Review Quest' : 'Start Quest'}
                     </Link>
