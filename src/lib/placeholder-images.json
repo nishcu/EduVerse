@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "user-avatar",
+      "description": "Main user avatar placeholder",
+      "imageUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NTk3NDM1MjZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "user-avatar-1",
+      "description": "User avatar for Dr. Evelyn Reed",
+      "imageUrl": "https://picsum.photos/seed/user1/100/100",
+      "imageHint": "woman scientist"
+    },
+    {
+      "id": "user-avatar-2",
+      "description": "User avatar for ArtStudent_Leo",
+      "imageUrl": "https://picsum.photos/seed/user2/100/100",
+      "imageHint": "man artist"
+    },
+    {
+      "id": "post-image-1",
+      "description": "Drawing of the Roman Colosseum",
+      "imageUrl": "https://picsum.photos/seed/colosseum/600/400",
+      "imageHint": "drawing colosseum"
+    },
+    {
+      "id": "hero-background",
+      "description": "Abstract background for hero section",
+      "imageUrl": "https://images.unsplash.com/photo-1635184550921-646a779fdea3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YWJzdHJhY3QlMjBlZHVjYXRpb258ZW58MHx8fHwxNzU5NzY5MjA4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract education"
+    }
+  ]
 }
