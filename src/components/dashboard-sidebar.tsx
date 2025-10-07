@@ -75,7 +75,7 @@ const menuItems = [
         { href: '/dashboard/rewards', label: 'Rewards', icon: Gift },
         { href: '/dashboard/shop', label: 'Shop', icon: ShoppingCart },
         { href: '/dashboard/tutors', label: 'Tutors', icon: School },
-        { href: '#', label: 'Partners', icon: Handshake },
+        { href: '/dashboard/partners', label: 'Partners', icon: Handshake },
       ],
     },
     {

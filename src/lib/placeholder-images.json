@@ -89,6 +89,30 @@
       "description": "Shop item 4 placeholder",
       "imageUrl": "https://picsum.photos/seed/item4/400/300",
       "imageHint": "quill pen"
+    },
+    {
+      "id": "partner-logo-khan",
+      "description": "Khan Academy Logo",
+      "imageUrl": "https://picsum.photos/seed/khan/200/200",
+      "imageHint": "khan academy"
+    },
+    {
+      "id": "partner-logo-natgeo",
+      "description": "National Geographic Logo",
+      "imageUrl": "https://picsum.photos/seed/natgeo/200/200",
+      "imageHint": "nat geo"
+    },
+    {
+      "id": "partner-logo-nasa",
+      "description": "NASA Logo",
+      "imageUrl": "https://picsum.photos/seed/nasa/200/200",
+      "imageHint": "nasa logo"
+    },
+    {
+      "id": "partner-logo-codeorg",
+      "description": "Code.org Logo",
+      "imageUrl": "https://picsum.photos/seed/codeorg/200/200",
+      "imageHint": "code org"
     }
   ]
 }
