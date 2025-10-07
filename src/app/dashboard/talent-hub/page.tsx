@@ -1,7 +1,8 @@
 
 import { ShareTalentDialog } from "@/components/share-talent-dialog";
 import { TalentCard } from "@/components/talent-card";
-import { Sparkles, Star } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Film } from "lucide-react";
 
 const mockTalents = [
     {
@@ -13,6 +14,7 @@ const mockTalents = [
         mediaId: "talent-singing",
         likes: 1200,
         comments: 85,
+        category: "Music",
     },
     {
         id: "2",
@@ -23,6 +25,7 @@ const mockTalents = [
         mediaId: "talent-painting",
         likes: 856,
         comments: 42,
+        category: "Art",
     },
     {
         id: "3",
@@ -33,30 +36,58 @@ const mockTalents = [
         mediaId: "talent-cooking",
         likes: 2300,
         comments: 150,
+        category: "Performance",
+    },
+    {
+        id: "4",
+        title: "Magic Trick Revealed",
+        userId: "user1",
+        author: "MagicMax",
+        avatarId: "user-avatar-1",
+        mediaId: "talent-magic",
+        likes: 1800,
+        comments: 110,
+        category: "Performance",
     }
 ]
 
 export default function TalentHubPage() {
+  const categories = ["All", "Music", "Art", "Performance"];
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Star className="h-10 w-10 text-primary" />
+          <Film className="h-10 w-10 text-primary" />
           <div>
-            <h1 className="font-headline text-4xl font-bold">Talent Hub</h1>
+            <h1 className="font-headline text-4xl font-bold">Talent & Entertainment</h1>
             <p className="text-muted-foreground">
-              Discover the amazing skills in our community.
+              Showcase your creative talents and discover performances from others.
             </p>
           </div>
         </div>
         <ShareTalentDialog />
       </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-        {mockTalents.map(talent => (
-            <TalentCard key={talent.id} talent={talent} />
+      <Tabs defaultValue="All" className="w-full">
+        <TabsList>
+            {categories.map(category => (
+                <TabsTrigger key={category} value={category}>{category}</TabsTrigger>
+            ))}
+        </TabsList>
+        {categories.map(category => (
+            <TabsContent key={category} value={category}>
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 pt-6">
+                    {mockTalents
+                        .filter(talent => category === "All" || talent.category === category)
+                        .map(talent => (
+                            <TalentCard key={talent.id} talent={talent} />
+                        ))
+                    }
+                </div>
+            </TabsContent>
         ))}
-      </div>
+      </Tabs>
     </div>
   );
 }

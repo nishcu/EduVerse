@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sparkles, Upload } from 'lucide-react';
 import { Textarea } from './ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 export function ShareTalentDialog() {
   return (
@@ -37,6 +38,26 @@ export function ShareTalentDialog() {
             <Label htmlFor="talent-title">Title</Label>
             <Input id="talent-title" placeholder="e.g., My Piano Cover of 'Clair de Lune'" />
           </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-2">
+                <Label htmlFor="talent-category">Category</Label>
+                 <Select defaultValue="art">
+                    <SelectTrigger id="talent-category">
+                        <SelectValue placeholder="Select a category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="art">Art</SelectItem>
+                        <SelectItem value="music">Music</SelectItem>
+                        <SelectItem value="performance">Performance</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+             <div className="grid gap-2">
+                <Label htmlFor="talent-media">Upload Media</Label>
+                <Input id="talent-media" type="file" />
+            </div>
+          </div>
           <div className="grid gap-2">
             <Label htmlFor="talent-description">Description</Label>
             <Textarea
@@ -44,10 +65,6 @@ export function ShareTalentDialog() {
               placeholder="Tell us a bit about your talent and what you're sharing."
               className="min-h-[100px]"
             />
-          </div>
-           <div className="grid gap-2">
-            <Label htmlFor="talent-media">Upload Media</Label>
-            <Input id="talent-media" type="file" />
           </div>
         </div>
         <DialogFooter>

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { Heart, MessageSquare } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Badge } from "./ui/badge";
 
 type TalentEntry = {
     id: string;
@@ -17,6 +18,7 @@ type TalentEntry = {
     mediaId: string;
     likes: number;
     comments: number;
+    category: string;
 };
 
 type TalentCardProps = {
@@ -30,16 +32,19 @@ export function TalentCard({ talent }: TalentCardProps) {
   return (
     <Card className="overflow-hidden shadow-lg transition-transform hover:scale-105">
       {media && (
-        <CardContent className="p-0">
-            <Image
-                src={media.imageUrl}
-                alt={talent.title}
-                width={600}
-                height={400}
-                className="aspect-video w-full object-cover"
-                data-ai-hint={media.imageHint}
-            />
-        </CardContent>
+        <div className="relative">
+            <CardContent className="p-0">
+                <Image
+                    src={media.imageUrl}
+                    alt={talent.title}
+                    width={600}
+                    height={400}
+                    className="aspect-video w-full object-cover"
+                    data-ai-hint={media.imageHint}
+                />
+            </CardContent>
+            <Badge className="absolute top-2 right-2">{talent.category}</Badge>
+        </div>
       )}
       <CardHeader className="flex-row items-center gap-3 p-4">
         <Avatar>

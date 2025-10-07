@@ -62,7 +62,7 @@ const menuItems = [
         { href: '#', label: 'Chat', icon: MessageSquare },
         { href: '/dashboard/contests', label: 'Contests', icon: Trophy },
         { href: '#', label: 'Leaderboard', icon: BarChart3 },
-        { href: '/dashboard/talent-hub', label: 'Talent Hub', icon: Sparkles },
+        { href: '/dashboard/talent-hub', label: 'Entertainment', icon: Film },
       ],
     },
     {
@@ -89,7 +89,6 @@ const menuItems = [
             </svg>
           ),
         },
-        { href: '#', label: 'Entertainment', icon: Film },
       ],
     },
     {
