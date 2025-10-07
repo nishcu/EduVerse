@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import {
@@ -96,7 +97,7 @@ const menuItems = [
         { href: '/dashboard/wallet', label: 'Wallet', icon: Wallet },
         { href: '#', label: 'Rewards', icon: Gift },
         { href: '#', label: 'Shop', icon: ShoppingCart },
-        { href: '#', label: 'Tutors', icon: School },
+        { href: '/dashboard/tutors', label: 'Tutors', icon: School },
         { href: '#', label: 'Partners', icon: Handshake },
       ],
     },
