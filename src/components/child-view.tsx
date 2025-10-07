@@ -2,7 +2,7 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
-import { Activity, BrainCircuit, DollarSign } from "lucide-react";
+import { Activity, BookOpen, BrainCircuit, Gamepad2 } from "lucide-react";
 import Image from "next/image";
 
 export function ChildView() {
@@ -26,16 +26,23 @@ export function ChildView() {
                     <div className="flex items-center justify-between rounded-lg bg-secondary p-3">
                         <div className="flex items-center gap-3">
                             <BrainCircuit className="h-5 w-5 text-blue-500" />
-                            <span className="font-medium">Knowledge Points</span>
+                            <span className="font-medium">Points Earned</span>
                         </div>
                         <span className="font-bold">1,250</span>
                     </div>
+                     <div className="flex items-center justify-between rounded-lg bg-secondary p-3">
+                        <div className="flex items-center gap-3">
+                            <BookOpen className="h-5 w-5 text-green-500" />
+                            <span className="font-medium">Lessons Completed</span>
+                        </div>
+                        <span className="font-bold">5</span>
+                    </div>
                     <div className="flex items-center justify-between rounded-lg bg-secondary p-3">
                         <div className="flex items-center gap-3">
-                            <DollarSign className="h-5 w-5 text-green-500" />
-                            <span className="font-medium">Wallet Balance</span>
+                            <Gamepad2 className="h-5 w-5 text-orange-500" />
+                            <span className="font-medium">Games Played</span>
                         </div>
-                        <span className="font-bold">$42.50</span>
+                        <span className="font-bold">12</span>
                     </div>
                     <div className="flex items-center justify-between rounded-lg bg-secondary p-3">
                         <div className="flex items-center gap-3">

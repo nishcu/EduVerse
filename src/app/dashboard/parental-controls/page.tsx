@@ -1,4 +1,3 @@
-
 'use client';
 
 import { ChildView } from "@/components/child-view";
@@ -13,6 +12,12 @@ type ControlsState = {
   chat: boolean;
   timelimit: boolean;
   reports: boolean;
+  aiTools: boolean;
+  talentHub: boolean;
+  shop: boolean;
+  publicPosts: boolean;
+  studyRooms: boolean;
+  tutorContact: boolean;
 };
 
 const initialControls: ControlsState = {
@@ -20,11 +25,23 @@ const initialControls: ControlsState = {
   chat: false,
   timelimit: false,
   reports: true,
+  aiTools: true,
+  talentHub: true,
+  shop: false,
+  publicPosts: true,
+  studyRooms: true,
+  tutorContact: false,
 };
 
 const controlMetadata = [
-  { id: "spending", label: "Disable In-App Spending", description: "Prevent all wallet transactions." },
+  { id: "spending", label: "Disable In-App Spending", description: "Prevent all wallet transactions and item purchases." },
   { id: "chat", label: "Restrict Chat to Friends Only", description: "Only allow messaging with approved contacts." },
+  { id: "tutorContact", label: "Disable Contacting Tutors", description: "Prevent the child from initiating contact with tutors." },
+  { id: "publicPosts", label: "Disable Public Posts", description: "Prevent the child from creating new public posts." },
+  { id: "talentHub", label: "Disable Talent Hub", description: "Hide the Talent & Entertainment section completely." },
+  { id: "shop", label: "Disable Shop Access", description: "Prevent access to the user-to-user marketplace." },
+  { id: "studyRooms", label: "Disable Public Study Rooms", description: "Prevent joining study rooms that are not private or invite-only." },
+  { id: "aiTools", label: "Disable AI Tools", description: "Turn off access to the AI Task Generator in the Brain Lab." },
   { id: "timelimit", label: "Set Daily Time Limit (2 hours)", description: "Get a notification when the limit is reached." },
   { id: "reports", label: "Enable Weekly Activity Reports", description: "Receive an email summary of your child's progress." },
 ];
@@ -57,8 +74,8 @@ export default function ParentalControlsPage() {
           </CardHeader>
           <CardContent className="space-y-6">
             {controlMetadata.map((control) => (
-              <div key={control.id} className="flex items-center justify-between rounded-lg border p-4">
-                <div className="space-y-0.5">
+              <div key={control.id} className="flex items-start justify-between rounded-lg border p-4">
+                <div className="space-y-0.5 pr-4">
                   <Label htmlFor={control.id} className="text-base">
                     {control.label}
                   </Label>
