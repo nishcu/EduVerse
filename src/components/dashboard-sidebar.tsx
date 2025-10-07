@@ -61,7 +61,7 @@ const menuItems = [
       items: [
         { href: '/dashboard/chat', label: 'Chat', icon: MessageSquare },
         { href: '/dashboard/contests', label: 'Contests', icon: Trophy },
-        { href: '#', label: 'Leaderboard', icon: BarChart3 },
+        { href: '/dashboard/leaderboard', label: 'Leaderboard', icon: BarChart3 },
         { href: '/dashboard/talent-hub', label: 'Entertainment', icon: Film },
       ],
     },
@@ -173,5 +173,3 @@ export function DashboardSidebar() {
     </Sidebar>
   );
 }
-
-    
