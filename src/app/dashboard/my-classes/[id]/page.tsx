@@ -12,6 +12,8 @@ import { useState, useMemo, useEffect } from "react";
 import { useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { useFirestore } from "@/firebase/provider";
 import { doc, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "firebase/firestore";
+import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { Skeleton } from "@/components/ui/skeleton";
 
 
 export default function CoursePage() {
@@ -31,14 +33,6 @@ export default function CoursePage() {
 
     const { data: enrollment, isLoading } = useDoc(enrollmentDocRef);
 
-    const [completedLessons, setCompletedLessons] = useState<string[]>([]);
-
-    useEffect(() => {
-        if (enrollment) {
-            setCompletedLessons(enrollment.completedLessons || []);
-        }
-    }, [enrollment]);
-
     // Update lastAccessed timestamp when the user visits the page
     useEffect(() => {
         if (enrollmentDocRef) {
@@ -49,19 +43,17 @@ export default function CoursePage() {
     }, [enrollmentDocRef]);
 
     const toggleLessonCompletion = async (lessonId: string) => {
-        if (!enrollmentDocRef) return;
+        if (!enrollmentDocRef || !enrollment) return;
 
-        const isCompleted = completedLessons.includes(lessonId);
+        const isCompleted = enrollment.completedLessons.includes(lessonId);
         
-        if (isCompleted) {
-            await updateDoc(enrollmentDocRef, {
-                completedLessons: arrayRemove(lessonId)
-            });
-        } else {
-            await updateDoc(enrollmentDocRef, {
-                completedLessons: arrayUnion(lessonId)
-            });
-        }
+        const updatedLessons = isCompleted 
+            ? arrayRemove(lessonId) 
+            : arrayUnion(lessonId);
+
+        updateDocumentNonBlocking(enrollmentDocRef, {
+            completedLessons: updatedLessons
+        });
     }
 
     if (!course) {
@@ -75,6 +67,8 @@ export default function CoursePage() {
             </div>
         )
     }
+
+    const completedLessons = enrollment?.completedLessons || [];
 
     return (
     <div className="space-y-8">
@@ -150,4 +144,3 @@ export default function CoursePage() {
   );
 }
 
-    

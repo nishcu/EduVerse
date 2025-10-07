@@ -9,7 +9,7 @@ import { allCourses } from '@/lib/my-classes-data';
 import { Button } from '@/components/ui/button';
 import { useUser, useCollection, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
-import { collection } from 'firebase/firestore';
+import { collection, query, orderBy } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function MyClassesPage() {
@@ -18,16 +18,16 @@ export default function MyClassesPage() {
 
     const enrollmentsQuery = useMemoFirebase(() => {
         if (!firestore || !user) return null;
-        return collection(firestore, 'users', user.uid, 'enrollments');
+        return query(collection(firestore, 'users', user.uid, 'enrollments'), orderBy('lastAccessed', 'desc'));
     }, [firestore, user]);
 
     const { data: enrollments, isLoading } = useCollection(enrollmentsQuery);
 
     const enrolledCourses = enrollments?.map(enrollment => {
-        const course = allCourses.find(c => c.id === enrollment.courseId);
+        const course = allCourses.find(c => c.id === enrollment.id); // Firestore doc id is courseId now
         if (!course) return null;
 
-        const progress = Math.round((enrollment.completedLessons.length / course.lessons.length) * 100);
+        const progress = Math.round(((enrollment.completedLessons?.length || 0) / course.lessons.length) * 100);
         return {
             ...course,
             progress,
@@ -111,5 +111,3 @@ export default function MyClassesPage() {
     </div>
   );
 }
-
-    
