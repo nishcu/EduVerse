@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -8,36 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserPosts } from "@/components/user-posts";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { CheckCircle, Edit, GraduationCap, Languages, Mail, MapPin, School, ShieldAlert, ShieldCheck, Sprout, UserPlus, Users, Swords, FlaskConical, HeartHandshake } from "lucide-react";
+import { CheckCircle, Edit, GraduationCap, Languages, Mail, MapPin, School, ShieldAlert, ShieldCheck, Sprout, UserPlus, Users, Swords, FlaskConical, HeartHandshake, Award } from "lucide-react";
 import Image from "next/image";
 import { EditProfileDialog } from "@/components/edit-profile-dialog";
-
-// Mock user data based on the new schema
-const userProfile = {
-  name: "Alex",
-  handle: "alex_learner",
-  bio: "8th-grade student passionate about science and coding. Future astronaut and part-time gamer. Exploring the universe, one equation at a time!",
-  role: "student",
-  willingToTutor: false,
-  medium: ["English"],
-  avatarId: "user-avatar",
-  followers: 5678,
-  following: 1234,
-  school: "Spring Hills Middle School",
-  grade: "8",
-  location: "Not Set",
-  syllabus: "CBSE",
-  interests: ["Cricket", "Chess", "Painting"],
-  achievements: [
-    { id: '1', title: 'Word Ninja Master', description: 'Achieved a score of 10,000 in Word Ninja.', icon: 'Swords' },
-    { id: '2', title: 'Science Whiz', description: 'Completed all lessons in the Physics module.', icon: 'FlaskConical' },
-    { id: '3', title: 'Community Helper', description: 'Answered 50 questions in the study rooms.', icon: 'HeartHandshake' },
-  ],
-  // New fields for parental controls
-  parentEmail: "parent@example.com",
-  isParentalVerified: true,
-};
-
+import { useUser, useDoc, useMemoFirebase } from "@/firebase";
+import { useFirestore } from "@/firebase/provider";
+import { doc } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const AchievementIcon = ({ icon }: { icon: string }) => {
     switch (icon) {
@@ -48,9 +24,76 @@ const AchievementIcon = ({ icon }: { icon: string }) => {
     }
 };
 
-export default function ProfilePage() {
-  const avatar = PlaceHolderImages.find(p => p.id === userProfile.avatarId);
+function ProfileSkeleton() {
+    return (
+        <div className="space-y-8">
+             <Card className="overflow-hidden shadow-lg">
+                <Skeleton className="h-32 w-full" />
+                <CardContent className="p-4 sm:p-6">
+                    <div className="flex flex-col sm:flex-row sm:items-end -mt-20 sm:-mt-16 gap-4">
+                        <Skeleton className="h-32 w-32 rounded-full border-4 border-background" />
+                        <div className="flex-1 pb-2 space-y-2">
+                             <Skeleton className="h-8 w-48" />
+                             <Skeleton className="h-5 w-32" />
+                             <Skeleton className="h-5 w-64 mt-4" />
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                <div className="space-y-8 lg:col-span-1">
+                    <Card className="shadow-lg">
+                        <CardHeader><CardTitle className="font-headline">About</CardTitle></CardHeader>
+                        <CardContent className="space-y-4">
+                            <Skeleton className="h-4 w-full" />
+                            <Skeleton className="h-4 w-5/6" />
+                            <div className="space-y-3 pt-4">
+                                <Skeleton className="h-5 w-3/4" />
+                                <Skeleton className="h-5 w-2/3" />
+                                <Skeleton className="h-5 w-3/4" />
+                                <Skeleton className="h-5 w-1/2" />
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="lg:col-span-2">
+                    <Card><CardHeader><Skeleton className="h-6 w-32" /></CardHeader><CardContent><Skeleton className="h-48 w-full" /></CardContent></Card>
+                </div>
+            </div>
+        </div>
+    )
+}
 
+export default function ProfilePage() {
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc(userDocRef);
+  
+  const avatar = PlaceHolderImages.find(p => p.id === userProfile?.avatarId || 'user-avatar');
+
+  if (isUserLoading || isProfileLoading) {
+      return <ProfileSkeleton />;
+  }
+
+  if (!userProfile) {
+    return <div className="text-center py-10">User profile not found. It might be in the process of being created. Please check back shortly.</div>;
+  }
+
+  // Mock data that is not in the schema yet
+  const mockFollowers = 5678;
+  const mockFollowing = 1234;
+  const mockAchievements = [
+    { id: '1', title: 'Word Ninja Master', description: 'Achieved a score of 10,000 in Word Ninja.', icon: 'Swords' },
+    { id: '2', title: 'Science Whiz', description: 'Completed all lessons in the Physics module.', icon: 'FlaskConical' },
+    { id: '3', title: 'Community Helper', description: 'Answered 50 questions in the study rooms.', icon: 'HeartHandshake' },
+  ];
+  
   return (
     <div className="space-y-8">
       {/* Profile Header */}
@@ -58,17 +101,17 @@ export default function ProfilePage() {
         <div className="h-32 bg-gradient-to-r from-primary to-accent" />
         <CardContent className="p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-end -mt-20 sm:-mt-16 gap-4">
-            <Avatar className="h-32 w-32 border-4 border-background bg-background">
-              {avatar && <Image src={avatar.imageUrl} alt={userProfile.name} width={128} height={128} data-ai-hint={avatar.imageHint} />}
-              <AvatarFallback>AL</AvatarFallback>
+            <Avatar className="h-32 w-32 border-4 border-background bg-background shrink-0">
+              {avatar && <Image src={userProfile.avatarUrl || avatar.imageUrl} alt={userProfile.name} width={128} height={128} data-ai-hint={avatar.imageHint} />}
+              <AvatarFallback>{userProfile.name?.charAt(0) || 'U'}</AvatarFallback>
             </Avatar>
             <div className="flex-1 pb-2">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                   <h1 className="font-headline text-3xl font-bold">{userProfile.name}</h1>
                   <p className="text-muted-foreground">@{userProfile.handle}</p>
                 </div>
-                <div className="flex items-center gap-2 mt-2 sm:mt-0">
+                <div className="flex items-center gap-2 mt-2 sm:mt-0 shrink-0">
                   <EditProfileDialog user={userProfile} />
                   <Button size="sm"><UserPlus className="mr-2 h-4 w-4" /> Follow</Button>
                 </div>
@@ -76,11 +119,11 @@ export default function ProfilePage() {
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
                   <div className="flex items-center gap-1">
                       <Users className="h-4 w-4" />
-                      <span className="font-semibold">{userProfile.following}</span> Following
+                      <span className="font-semibold">{mockFollowing}</span> Following
                   </div>
                   <div className="flex items-center gap-1">
                       <UserPlus className="h-4 w-4" />
-                      <span className="font-semibold">{userProfile.followers}</span> Followers
+                      <span className="font-semibold">{mockFollowers}</span> Followers
                   </div>
               </div>
             </div>
@@ -97,24 +140,32 @@ export default function ProfilePage() {
               <CardTitle className="font-headline">About {userProfile.name}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm">{userProfile.bio}</p>
+              <p className="text-sm">{userProfile.bio || "This user hasn't written a bio yet."}</p>
               <div className="space-y-3 text-sm text-foreground">
-                <div className="flex items-start gap-2">
-                  <GraduationCap className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                  <span>Syllabus/Stream: <Badge variant="secondary">{userProfile.syllabus}</Badge></span>
-                </div>
-                 <div className="flex items-start gap-2">
-                  <School className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                  <span>{userProfile.school}, Class {userProfile.grade}</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <MapPin className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                  <span>Area: {userProfile.location}</span>
-                </div>
-                 <div className="flex items-start gap-2">
-                  <Languages className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                  <span>Medium: {userProfile.medium.map(lang => <Badge key={lang} className="mx-1">{lang}</Badge>)}</span>
-                </div>
+                {userProfile.syllabus && (
+                  <div className="flex items-start gap-2">
+                    <GraduationCap className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                    <span>Syllabus/Stream: <Badge variant="secondary">{userProfile.syllabus}</Badge></span>
+                  </div>
+                )}
+                 {(userProfile.school || userProfile.grade) && (
+                  <div className="flex items-start gap-2">
+                    <School className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                    <span>{userProfile.school}{userProfile.school && userProfile.grade && ", "}{userProfile.grade ? `Class ${userProfile.grade}`: ''}</span>
+                  </div>
+                 )}
+                {userProfile.location && (
+                  <div className="flex items-start gap-2">
+                    <MapPin className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                    <span>Area: {userProfile.location}</span>
+                  </div>
+                )}
+                 {userProfile.medium?.length > 0 && (
+                  <div className="flex items-start gap-2">
+                    <Languages className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                    <span>Medium: {userProfile.medium.map(lang => <Badge key={lang} className="mx-1">{lang}</Badge>)}</span>
+                  </div>
+                 )}
                 <div className="flex items-start gap-2">
                   {userProfile.isParentalVerified ? <ShieldCheck className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" /> : <ShieldAlert className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />}
                   <div>
@@ -128,12 +179,14 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </div>
-               <div>
-                <h4 className="font-semibold flex items-center gap-2 mb-2"><Sprout className="h-5 w-5 text-primary" /> Sports & Interests</h4>
-                <div className="flex flex-wrap gap-2">
-                    {userProfile.interests.map(interest => <Badge variant="outline" key={interest}>{interest}</Badge>)}
+               {userProfile.interests?.length > 0 && (
+                <div>
+                  <h4 className="font-semibold flex items-center gap-2 mb-2"><Sprout className="h-5 w-5 text-primary" /> Sports & Interests</h4>
+                  <div className="flex flex-wrap gap-2">
+                      {userProfile.interests.map(interest => <Badge variant="outline" key={interest}>{interest}</Badge>)}
+                  </div>
                 </div>
-              </div>
+               )}
             </CardContent>
           </Card>
 
@@ -143,7 +196,7 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent>
                <div className="grid grid-cols-3 gap-4 text-center">
-                    {userProfile.achievements.map((achievement) => (
+                    {mockAchievements.map((achievement) => (
                         <div key={achievement.id} className="flex flex-col items-center gap-2">
                             <div className="relative">
                                 <AchievementIcon icon={achievement.icon} />
@@ -167,3 +220,5 @@ export default function ProfilePage() {
     </div>
   );
 }
+
+    

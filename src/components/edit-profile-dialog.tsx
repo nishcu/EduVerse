@@ -15,23 +15,99 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Edit, Save } from 'lucide-react';
 import { Textarea } from './ui/textarea';
+import { useUser } from '@/firebase';
+import { useFirestore } from '@/firebase/provider';
+import { doc, setDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
+import { useState } from 'react';
 
 // This should be replaced with the actual User type from your data model
 type UserProfile = {
+  id: string;
   name: string;
   handle: string;
-  bio: string;
-  avatarId: string;
-  school: string;
-  grade: string;
-  medium: string[];
-  interests: string[];
+  bio?: string;
+  avatarUrl?: string;
+  school?: string;
+  grade?: string;
+  syllabus?: string;
+  medium?: string[];
+  interests?: string[];
   parentEmail?: string;
 };
 
+const profileSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  handle: z.string().min(3, "Username must be at least 3 characters"),
+  bio: z.string().optional(),
+  school: z.string().optional(),
+  grade: z.string().optional(),
+  syllabus: z.string().optional(),
+  parentEmail: z.string().email("Please enter a valid email").optional().or(z.literal('')),
+  interests: z.string().optional(),
+});
+
+
 export function EditProfileDialog({ user }: { user: UserProfile }) {
+  const { user: authUser } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isOpen, setIsOpen] = useState(false);
+
+  const form = useForm<z.infer<typeof profileSchema>>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      name: user.name || '',
+      handle: user.handle || '',
+      bio: user.bio || '',
+      school: user.school || '',
+      grade: user.grade || '',
+      syllabus: user.syllabus || '',
+      parentEmail: user.parentEmail || '',
+      interests: user.interests?.join(', ') || '',
+    },
+  });
+
+  const onSubmit = async (values: z.infer<typeof profileSchema>) => {
+    if (!authUser || !firestore) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "You must be logged in to edit your profile.",
+      });
+      return;
+    }
+
+    const userDocRef = doc(firestore, 'users', authUser.uid);
+    
+    try {
+      const dataToSave = {
+        ...values,
+        interests: values.interests ? values.interests.split(',').map(item => item.trim()) : [],
+      };
+      
+      await setDoc(userDocRef, dataToSave, { merge: true });
+      toast({
+        title: "Profile Updated",
+        description: "Your profile has been saved successfully.",
+      });
+      setIsOpen(false);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: "Could not save your profile. Please try again.",
+      });
+    }
+  };
+
   return (
-    <Dialog>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button size="sm" variant="outline"><Edit className="mr-2 h-4 w-4" /> Edit Profile</Button>
       </DialogTrigger>
@@ -42,63 +118,109 @@ export function EditProfileDialog({ user }: { user: UserProfile }) {
             Make changes to your profile. Click save when you're done.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="handle" className="text-right">
-              Pseudonym
-            </Label>
-            <Input id="handle" defaultValue={user.handle} className="col-span-3" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="avatarUrl" className="text-right">
-              Avatar URL
-            </Label>
-            <Input id="avatarUrl" defaultValue={`https://picsum.photos/seed/${user.avatarId}/200/200`} className="col-span-3" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="bio" className="text-right">
-              Bio
-            </Label>
-            <Textarea id="bio" defaultValue={user.bio} className="col-span-3" placeholder="Tell everyone a little about yourself" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="school" className="text-right">
-              School
-            </Label>
-            <Input id="school" defaultValue={user.school} className="col-span-3" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="class" className="text-right">
-              Class
-            </Label>
-            <Input id="class" defaultValue={user.grade} className="col-span-3" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="parentEmail" className="text-right">
-              Parent's Email
-            </Label>
-            <Input id="parentEmail" type="email" defaultValue={user.parentEmail || ''} className="col-span-3" placeholder="parent@example.com" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="languages" className="text-right">
-              Languages
-            </Label>
-            <Input id="languages" defaultValue={user.medium.join(', ')} className="col-span-3" placeholder="Enter languages separated by commas." />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="interests" className="text-right">
-              Sports & Interests
-            </Label>
-            <Input id="interests" defaultValue={user.interests.join(', ')} className="col-span-3" placeholder="e.g., Cricket, Chess, Painting" />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button type="submit">
-            <Save className="mr-2 h-4 w-4" />
-            Save Changes
-          </Button>
-        </DialogFooter>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+             <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Full Name</FormLabel>
+                  <FormControl><Input {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="handle"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Username</FormLabel>
+                  <FormControl><Input {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="bio"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Bio</FormLabel>
+                  <FormControl><Textarea placeholder="Tell everyone a little about yourself" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <div className='grid grid-cols-2 gap-4'>
+                <FormField
+                control={form.control}
+                name="school"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>School</FormLabel>
+                    <FormControl><Input {...field} /></FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <FormField
+                control={form.control}
+                name="grade"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Class/Grade</FormLabel>
+                    <FormControl><Input {...field} /></FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+             </div>
+              <FormField
+              control={form.control}
+              name="syllabus"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Syllabus / Stream</FormLabel>
+                  <FormControl><Input placeholder="e.g. CBSE, ICSE" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="parentEmail"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Parent's Email</FormLabel>
+                  <FormControl><Input type="email" placeholder="parent@example.com" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="interests"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Sports & Interests</FormLabel>
+                  <FormControl><Input placeholder="Enter interests separated by commas" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                <Save className="mr-2 h-4 w-4" />
+                Save Changes
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );
 }
+
+    
