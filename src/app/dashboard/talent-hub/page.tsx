@@ -36,7 +36,7 @@ const mockTalents = [
         mediaId: "talent-cooking",
         likes: 2300,
         comments: 150,
-        category: "Performance",
+        category: "Story Telling",
     },
     {
         id: "4",
@@ -47,12 +47,12 @@ const mockTalents = [
         mediaId: "talent-magic",
         likes: 1800,
         comments: 110,
-        category: "Performance",
+        category: "Magic",
     }
 ]
 
 export default function TalentHubPage() {
-  const categories = ["All", "Music", "Art", "Performance"];
+  const categories = ["All", "Music", "Art", "Performance", "Mini Skits", "Puppet Show", "Story Telling", "Magic", "Comedy"];
 
   return (
     <div className="space-y-8">
@@ -70,7 +70,7 @@ export default function TalentHubPage() {
       </div>
 
       <Tabs defaultValue="All" className="w-full">
-        <TabsList>
+        <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-5 h-auto">
             {categories.map(category => (
                 <TabsTrigger key={category} value={category}>{category}</TabsTrigger>
             ))}

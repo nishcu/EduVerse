@@ -49,6 +49,11 @@ export function ShareTalentDialog() {
                         <SelectItem value="art">Art</SelectItem>
                         <SelectItem value="music">Music</SelectItem>
                         <SelectItem value="performance">Performance</SelectItem>
+                        <SelectItem value="mini-skits">Mini Skits</SelectItem>
+                        <SelectItem value="puppet-show">Puppet Show</SelectItem>
+                        <SelectItem value="story-telling">Story Telling</SelectItem>
+                        <SelectItem value="magic">Magic</SelectItem>
+                        <SelectItem value="comedy">Comedy</SelectItem>
                         <SelectItem value="other">Other</SelectItem>
                     </SelectContent>
                 </Select>
