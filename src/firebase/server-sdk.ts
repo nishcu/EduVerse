@@ -7,7 +7,6 @@ function getAppOptions(): AppOptions {
     // In a deployed Firebase environment (like App Hosting),
     // initializeApp() automatically discovers the configuration.
     // Locally, it relies on the GOOGLE_APPLICATION_CREDENTIALS env var.
-    // We remove the dependency on the problematic FIREBASE_SERVICE_ACCOUNT.
     return {};
 }
 
