@@ -34,13 +34,13 @@ export default function SignupPage() {
     const password = formData.get('password') as string;
     const name = formData.get('full-name') as string;
     const handle = formData.get('handle') as string;
-    const role = formData.get('role') as 'student' | 'parent' | 'admin';
+    const role = formData.get('role') as 'student' | 'parent';
 
     if (!role) {
         toast({
             variant: 'destructive',
             title: 'Signup Failed',
-            description: 'Please select a role (Student, Parent, or Admin).',
+            description: 'Please select a role (Student or Parent).',
         });
         return;
     }
@@ -127,10 +127,6 @@ export default function SignupPage() {
                     <div className="flex items-center space-x-2">
                         <RadioGroupItem value="parent" id="role-parent" />
                         <Label htmlFor="role-parent">Parent</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="admin" id="role-admin" />
-                        <Label htmlFor="role-admin">Admin</Label>
                     </div>
                 </RadioGroup>
              </div>

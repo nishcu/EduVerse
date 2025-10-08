@@ -30,7 +30,7 @@ export function initiateAnonymousSignIn(authInstance: Auth): Promise<void> {
 }
 
 /** Initiate email/password sign-up (non-blocking). */
-export function initiateEmailSignUp(authInstance: Auth, email: string, password: string, name: string, handle: string, role: 'student' | 'parent' | 'admin'): Promise<void> {
+export function initiateEmailSignUp(authInstance: Auth, email: string, password: string, name: string, handle: string, role: 'student' | 'parent'): Promise<void> {
   const promise = createUserWithEmailAndPassword(authInstance, email, password);
   
   promise.then(async (userCredential) => {
