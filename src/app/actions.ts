@@ -317,8 +317,7 @@ export async function viewChildActivityAction() {
 
 export async function getAllUsersAction() {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) {
+    if (!adminId) {
         return { success: false, error: 'Unauthorized access.' };
     }
     
@@ -337,8 +336,7 @@ export async function getAllUsersAction() {
 
 export async function deactivateUserAction(userId: string) {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) {
+    if (!adminId) {
         return { success: false, error: 'Unauthorized access.' };
     }
     
@@ -355,8 +353,7 @@ export async function deactivateUserAction(userId: string) {
 
 export async function activateUserAction(userId: string) {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) {
+    if (!adminId) {
         return { success: false, error: 'Unauthorized access.' };
     }
     
@@ -374,8 +371,7 @@ export async function activateUserAction(userId: string) {
 
 export async function getAllPartnersAction() {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) {
+    if (!adminId) {
         return { success: false, error: 'Unauthorized access.' };
     }
     
@@ -394,8 +390,7 @@ export async function getAllPartnersAction() {
 
 export async function approvePartnerAction(partnerId: string) {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) {
+    if (!adminId) {
         return { success: false, error: 'Unauthorized access.' };
     }
     
@@ -412,8 +407,7 @@ export async function approvePartnerAction(partnerId: string) {
 
 export async function deactivatePartnerAction(partnerId: string) {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) {
+    if (!adminId) {
         return { success: false, error: 'Unauthorized access.' };
     }
     
@@ -446,8 +440,7 @@ export type EconomySettings = {
 
 export async function getEconomySettingsAction() {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) {
+    if (!adminId) {
         return { success: false, error: 'Unauthorized access.' };
     }
 
@@ -483,8 +476,7 @@ export async function getEconomySettingsAction() {
 
 export async function updateEconomySettingsAction(settings: EconomySettings) {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) {
+    if (!adminId) {
         return { success: false, error: 'Unauthorized access.' };
     }
 
@@ -591,8 +583,7 @@ type ContestInput = {
 
 export async function saveContestAction(contest: ContestInput) {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) {
+    if (!adminId) {
         return { success: false, error: 'Unauthorized access.' };
     }
     
@@ -622,8 +613,7 @@ export async function saveContestAction(contest: ContestInput) {
 
 export async function deleteContestAction(contestId: string) {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) {
+    if (!adminId) {
         return { success: false, error: 'Unauthorized access.' };
     }
     
@@ -641,8 +631,7 @@ export async function deleteContestAction(contestId: string) {
 // Student Subscription Plans
 export async function getSubscriptionPlansAction() {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    if (!adminId) return { success: false, error: 'Unauthorized access.' };
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const snapshot = await getDocs(collection(firestore, 'app-settings', 'subscriptionPlans'));
@@ -653,17 +642,16 @@ export async function getSubscriptionPlansAction() {
 
 export async function saveSubscriptionPlanAction(plan: { id?: string, name: string, price: number, features: string[] }) {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    if (!adminId) return { success: false, error: 'Unauthorized access.' };
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const { id, ...planData } = plan;
+        const collectionRef = collection(firestore, 'app-settings', 'subscriptionPlans');
         if (id) {
-            const docRef = doc(firestore, 'app-settings', 'subscriptionPlans', id);
+            const docRef = doc(collectionRef, id);
             await setDoc(docRef, planData, { merge: true });
             return { success: true, data: { ...planData, id } };
         } else {
-            const collectionRef = collection(firestore, 'app-settings', 'subscriptionPlans');
             const newDocRef = await addDoc(collectionRef, planData);
             return { success: true, data: { ...planData, id: newDocRef.id } };
         }
@@ -672,8 +660,7 @@ export async function saveSubscriptionPlanAction(plan: { id?: string, name: stri
 
 export async function deleteSubscriptionPlanAction(planId: string) {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    if (!adminId) return { success: false, error: 'Unauthorized access.' };
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         await deleteDoc(doc(firestore, 'app-settings', 'subscriptionPlans', planId));
@@ -684,8 +671,7 @@ export async function deleteSubscriptionPlanAction(planId: string) {
 // Partner Subscription Plans
 export async function getPartnerSubscriptionPlansAction() {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    if (!adminId) return { success: false, error: 'Unauthorized access.' };
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const snapshot = await getDocs(collection(firestore, 'app-settings', 'partnerSubscriptionPlans'));
@@ -696,17 +682,16 @@ export async function getPartnerSubscriptionPlansAction() {
 
 export async function savePartnerSubscriptionPlanAction(plan: { id?: string, name: string, price: number, features: string[] }) {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    if (!adminId) return { success: false, error: 'Unauthorized access.' };
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const { id, ...planData } = plan;
+        const collectionRef = collection(firestore, 'app-settings', 'partnerSubscriptionPlans');
         if (id) {
-            const docRef = doc(firestore, 'app-settings', 'partnerSubscriptionPlans', id);
+            const docRef = doc(collectionRef, id);
             await setDoc(docRef, planData, { merge: true });
             return { success: true, data: { ...planData, id } };
         } else {
-            const collectionRef = collection(firestore, 'app-settings', 'partnerSubscriptionPlans');
             const newDocRef = await addDoc(collectionRef, planData);
             return { success: true, data: { ...planData, id: newDocRef.id } };
         }
@@ -715,8 +700,7 @@ export async function savePartnerSubscriptionPlanAction(plan: { id?: string, nam
 
 export async function deletePartnerSubscriptionPlanAction(planId: string) {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    if (!adminId) return { success: false, error: 'Unauthorized access.' };
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         await deleteDoc(doc(firestore, 'app-settings', 'partnerSubscriptionPlans', planId));
@@ -728,8 +712,7 @@ export async function deletePartnerSubscriptionPlanAction(planId: string) {
 // Coin Bundles
 export async function getCoinBundlesAction() {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    if (!adminId) return { success: false, error: 'Unauthorized access.' };
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const snapshot = await getDocs(collection(firestore, 'app-settings', 'coinBundles'));
@@ -740,17 +723,16 @@ export async function getCoinBundlesAction() {
 
 export async function saveCoinBundleAction(bundle: { id?: string, coins: number, price: number }) {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    if (!adminId) return { success: false, error: 'Unauthorized access.' };
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const { id, ...bundleData } = bundle;
+        const collectionRef = collection(firestore, 'app-settings', 'coinBundles');
         if (id) {
-            const docRef = doc(firestore, 'app-settings', 'coinBundles', id);
+            const docRef = doc(collectionRef, id);
             await setDoc(docRef, bundleData, { merge: true });
             return { success: true, data: { ...bundleData, id } };
         } else {
-            const collectionRef = collection(firestore, 'app-settings', 'coinBundles');
             const newDocRef = await addDoc(collectionRef, bundleData);
             return { success: true, data: { ...bundleData, id: newDocRef.id } };
         }
@@ -759,8 +741,7 @@ export async function saveCoinBundleAction(bundle: { id?: string, coins: number,
 
 export async function deleteCoinBundleAction(bundleId: string) {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.ADMIN_UID;
-    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    if (!adminId) return { success: false, error: 'Unauthorized access.' };
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         await deleteDoc(doc(firestore, 'app-settings', 'coinBundles', bundleId));
