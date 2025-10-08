@@ -15,6 +15,8 @@ import { useFirestore } from "@/firebase/provider";
 import { doc } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChildView } from "@/components/child-view";
+import { useToast } from "@/hooks/use-toast";
+import { addChildAction } from "@/app/actions";
 
 const AchievementIcon = ({ icon }: { icon: string }) => {
     switch (icon) {
@@ -196,9 +198,19 @@ function ParentProfile({ userProfile }: { userProfile: any }) {
     const avatar = PlaceHolderImages.find(p => p.id === userProfile?.avatarId || 'user-avatar');
     // Mock data for multiple children
     const mockChildren = [
-        { name: "Alex", grade: "8", school: "Spring Hills Middle", avatarId: "user-avatar"},
-        { name: "Ben", grade: "5", school: "Oakwood Elementary", avatarId: "user-avatar-2"},
+        { id: "child-1", name: "Alex", grade: "8", school: "Spring Hills Middle", avatarId: "user-avatar"},
+        { id: "child-2", name: "Ben", grade: "5", school: "Oakwood Elementary", avatarId: "user-avatar-2"},
     ];
+    const { toast } = useToast();
+
+    const handleAddChild = async () => {
+        const result = await addChildAction();
+        toast({
+            title: result.success ? "Success" : "Feature Coming Soon",
+            description: result.error || "This functionality will be available shortly.",
+            variant: result.success ? "default" : "destructive"
+        })
+    }
     
     return (
          <div className="space-y-8">
@@ -253,11 +265,11 @@ function ParentProfile({ userProfile }: { userProfile: any }) {
                         </CardHeader>
                         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                            {mockChildren.map(child => (
-                                <ChildView key={child.name} child={child} />
+                                <ChildView key={child.id} child={child} />
                            ))}
                         </CardContent>
                     </Card>
-                    <Button variant="outline" className="w-full">
+                    <Button variant="outline" className="w-full" onClick={handleAddChild}>
                         <UserPlus className="mr-2 h-4 w-4"/>
                         Add Another Child
                     </Button>

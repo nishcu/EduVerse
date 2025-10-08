@@ -1,12 +1,17 @@
 
+'use client';
+
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Activity, BookOpen, BrainCircuit, Gamepad2 } from "lucide-react";
 import Image from "next/image";
+import { viewChildActivityAction } from "@/app/actions";
+import { useToast } from "@/hooks/use-toast";
 
 type Child = {
+    id: string;
     name: string;
     grade: string;
     school: string;
@@ -15,6 +20,16 @@ type Child = {
 
 export function ChildView({ child }: { child: Child }) {
     const avatar = PlaceHolderImages.find(p => p.id === child.avatarId);
+    const { toast } = useToast();
+
+    const handleViewActivity = async () => {
+        const result = await viewChildActivityAction();
+         toast({
+            title: result.success ? "Success" : "Feature Coming Soon",
+            description: result.error || "This functionality will be available shortly.",
+            variant: result.success ? "default" : "destructive"
+        })
+    }
 
     return (
         <Card className="shadow-lg h-full">
@@ -60,7 +75,7 @@ export function ChildView({ child }: { child: Child }) {
                         <span className="font-bold">10.5 hrs</span>
                     </div>
                 </div>
-                <Button variant="outline" className="w-full">View Full Activity Log</Button>
+                <Button variant="outline" className="w-full" onClick={handleViewActivity}>View Full Activity Log</Button>
             </CardContent>
         </Card>
     );

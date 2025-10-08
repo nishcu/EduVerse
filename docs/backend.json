@@ -123,6 +123,22 @@
           "items": {
             "type": "string"
           }
+        },
+        "parentalControls": {
+            "type": "object",
+            "description": "Settings for parental controls, applied to a child's account.",
+            "properties": {
+                "spending": { "type": "boolean" },
+                "chat": { "type": "boolean" },
+                "timelimit": { "type": "boolean" },
+                "reports": { "type": "boolean" },
+                "aiTools": { "type": "boolean" },
+                "talentHub": { "type": "boolean" },
+                "shop": { "type": "boolean" },
+                "publicPosts": { "type": "boolean" },
+                "studyRooms": { "type": "boolean" },
+                "tutorContact": { "type": "boolean" }
+            }
         }
       },
       "required": [

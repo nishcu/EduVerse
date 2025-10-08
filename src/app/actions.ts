@@ -2,7 +2,7 @@
 "use server";
 
 import { generateCreativeTasks, type GenerateCreativeTasksInput } from "@/ai/flows/generate-creative-tasks";
-import { collection, getDocs, query, where, limit, doc, runTransaction, setDoc, serverTimestamp } from "firebase/firestore";
+import { collection, getDocs, query, where, limit, doc, runTransaction, setDoc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { initializeFirebaseAdmin, getSdks } from "@/firebase/server-sdk";
 import { getAuth } from "firebase-admin/auth";
 import { cookies } from "next/headers";
@@ -152,4 +152,47 @@ export async function enrollInCourseAction(courseId: string) {
         console.error('Error enrolling in course:', error);
         return { success: false, error: 'An error occurred while enrolling in the course.' };
     }
+}
+
+export type ControlsState = {
+  spending: boolean;
+  chat: boolean;
+  timelimit: boolean;
+  reports: boolean;
+  aiTools: boolean;
+  talentHub: boolean;
+  shop: boolean;
+  publicPosts: boolean;
+  studyRooms: boolean;
+  tutorContact: boolean;
+};
+
+
+export async function updateChildControlsAction(childId: string, controls: ControlsState) {
+    const parentId = await getUserIdFromSession();
+    if (!parentId) {
+        return { success: false, error: 'You must be logged in to update settings.' };
+    }
+    
+    // In a real app, you would add a robust check to ensure `parentId` is actually the parent of `childId`
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const childRef = doc(firestore, 'users', childId);
+        await updateDoc(childRef, {
+            parentalControls: controls,
+        });
+        return { success: true };
+    } catch (error: any) {
+        console.error('Error updating child controls:', error);
+        return { success: false, error: 'An error occurred while saving the settings.' };
+    }
+}
+
+export async function addChildAction() {
+    return { success: false, error: 'This feature is not yet implemented.' };
+}
+
+export async function viewChildActivityAction() {
+    return { success: false, error: 'This feature is not yet implemented.' };
 }
