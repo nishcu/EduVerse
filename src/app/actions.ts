@@ -3,7 +3,8 @@
 
 import { generateCreativeTasks, type GenerateCreativeTasksInput } from "@/ai/flows/generate-creative-tasks";
 import { collection, getDocs, query, where, limit, addDoc, serverTimestamp, runTransaction, doc, setDoc } from "firebase/firestore";
-import { getSdks, initializeFirebaseAdmin } from "@/firebase/server-sdk";
+import { getSdks } from "@/firebase/server-sdk";
+import { initializeFirebaseAdmin } from "@/firebase/server-sdk";
 import { getAuth } from "firebase-admin/auth";
 import { cookies } from "next/headers";
 
@@ -13,7 +14,7 @@ async function getUserIdFromSession() {
     const sessionCookie = cookies().get('session')?.value;
     if (!sessionCookie) return null;
     try {
-        const decodedIdToken = await getAuth().verifySessionCookie(sessionCookie);
+        const decodedIdToken = await getAuth().verifySessionCookie(sessionCookie, true);
         return decodedIdToken.uid;
     } catch (error) {
         console.error("Error verifying session cookie:", error);
@@ -62,12 +63,12 @@ type CreatePostInput = {
 };
 
 export async function createPostAction(input: CreatePostInput) {
+    const userId = await getUserIdFromSession();
+    if (!userId) {
+        return { success: false, error: 'User not authenticated.' };
+    }
+    
     try {
-        const userId = await getUserIdFromSession();
-        if (!userId) {
-            return { success: false, error: 'User not authenticated.' };
-        }
-
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         
         const userRef = doc(firestore, 'users', userId);
@@ -129,12 +130,12 @@ export async function createPostAction(input: CreatePostInput) {
 
 
 export async function enrollInCourseAction(courseId: string) {
+    const userId = await getUserIdFromSession();
+    if (!userId) {
+        return { success: false, error: 'You must be logged in to enroll.' };
+    }
+
     try {
-        const userId = await getUserIdFromSession();
-        if (!userId) {
-            return { success: false, error: 'You must be logged in to enroll.' };
-        }
-        
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const enrollmentRef = doc(firestore, 'users', userId, 'enrollments', courseId);
         
