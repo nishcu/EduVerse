@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Bell, Search, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/firebase';
+import { useAuth, useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -22,11 +22,22 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import { Logo } from './logo';
+import { doc } from 'firebase/firestore';
+import { Skeleton } from './ui/skeleton';
 
 export function DashboardHeader({ userRole }: { userRole?: 'student' | 'parent' | 'admin' }) {
   const avatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
   const auth = useAuth();
   const router = useRouter();
+
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc(userDocRef);
+
 
   const handleLogout = async () => {
     try {
@@ -57,11 +68,11 @@ export function DashboardHeader({ userRole }: { userRole?: 'student' | 'parent' 
              <div className="ml-auto flex items-center gap-6">
                 <div className="flex items-center gap-2 text-sm font-medium">
                     <Users className="h-4 w-4" />
-                    <span><span className="font-bold">1,234</span> Following</span>
+                    {isProfileLoading ? <Skeleton className="h-4 w-20" /> : <span><span className="font-bold">{userProfile?.following?.length || 0}</span> Following</span>}
                 </div>
                 <div className="flex items-center gap-2 text-sm font-medium">
                     <Users className="h-4 w-4" />
-                    <span><span className="font-bold">5,678</span> Followers</span>
+                    {isProfileLoading ? <Skeleton className="h-4 w-20" /> : <span><span className="font-bold">{userProfile?.followers?.length || 0}</span> Followers</span>}
                 </div>
             </div>
         )}
@@ -84,8 +95,8 @@ export function DashboardHeader({ userRole }: { userRole?: 'student' | 'parent' 
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="rounded-full">
               <Avatar className="h-9 w-9">
-                {avatar && <Image src={avatar.imageUrl} alt="User avatar" width={36} height={36} data-ai-hint={avatar.imageHint} />}
-                <AvatarFallback>A</AvatarFallback>
+                <Image src={userProfile?.avatarUrl || avatar?.imageUrl || ''} alt="User avatar" width={36} height={36} data-ai-hint={avatar?.imageHint} />
+                <AvatarFallback>{userProfile?.name?.charAt(0) || 'U'}</AvatarFallback>
               </Avatar>
               <span className="sr-only">Toggle user menu</span>
             </Button>

@@ -337,6 +337,43 @@ export async function getAllUsersAction() {
     }
 }
 
+export async function deactivateUserAction(userId: string) {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const userRef = doc(firestore, 'users', userId);
+        await updateDoc(userRef, { active: false });
+        return { success: true };
+    } catch (error: any) {
+        console.error("Error deactivating user:", error);
+        return { success: false, error: 'Could not deactivate user.' };
+    }
+}
+
+export async function activateUserAction(userId: string) {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const userRef = doc(firestore, 'users', userId);
+        await updateDoc(userRef, { active: true });
+        return { success: true };
+    } catch (error: any) {
+        console.error("Error activating user:", error);
+        return { success: false, error: 'Could not activate user.' };
+    }
+}
+
+
 export async function getAllPartnersAction() {
     const adminId = await getUserIdFromSession();
     const superAdminUid = process.env.ADMIN_UID;
@@ -354,6 +391,42 @@ export async function getAllPartnersAction() {
     } catch (error: any) {
         console.error("Error getting all partners:", error);
         return { success: false, error: 'Could not fetch partners.' };
+    }
+}
+
+export async function approvePartnerAction(partnerId: string) {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const partnerRef = doc(firestore, 'partners', partnerId);
+        await updateDoc(partnerRef, { status: 'active' });
+        return { success: true };
+    } catch (error: any) {
+        console.error("Error approving partner:", error);
+        return { success: false, error: 'Could not approve partner.' };
+    }
+}
+
+export async function deactivatePartnerAction(partnerId: string) {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const partnerRef = doc(firestore, 'partners', partnerId);
+        await updateDoc(partnerRef, { status: 'inactive' });
+        return { success: true };
+    } catch (error: any) {
+        console.error("Error deactivating partner:", error);
+        return { success: false, error: 'Could not deactivate partner.' };
     }
 }
 
@@ -561,6 +634,136 @@ export async function deleteContestAction(contestId: string) {
         console.error("Error deleting contest:", error);
         return { success: false, error: "Failed to delete the contest." };
     }
+}
+
+// Student Subscription Plans
+export async function getSubscriptionPlansAction() {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const snapshot = await getDocs(collection(firestore, 'app-settings', 'subscriptionPlans'));
+        const plans = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        return { success: true, data: plans };
+    } catch (error: any) { return { success: false, error: 'Failed to fetch subscription plans.' }; }
+}
+
+export async function saveSubscriptionPlanAction(plan: { id?: string, name: string, price: number, features: string[] }) {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const { id, ...planData } = plan;
+        if (id) {
+            const docRef = doc(firestore, 'app-settings', 'subscriptionPlans', id);
+            await setDoc(docRef, planData, { merge: true });
+            return { success: true, data: { ...planData, id } };
+        } else {
+            const collectionRef = collection(firestore, 'app-settings', 'subscriptionPlans');
+            const newDocRef = await addDoc(collectionRef, planData);
+            return { success: true, data: { ...planData, id: newDocRef.id } };
+        }
+    } catch (error: any) { return { success: false, error: 'Failed to save subscription plan.' }; }
+}
+
+export async function deleteSubscriptionPlanAction(planId: string) {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        await deleteDoc(doc(firestore, 'app-settings', 'subscriptionPlans', planId));
+        return { success: true };
+    } catch (error: any) { return { success: false, error: 'Failed to delete subscription plan.' }; }
+}
+
+// Partner Subscription Plans
+export async function getPartnerSubscriptionPlansAction() {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const snapshot = await getDocs(collection(firestore, 'app-settings', 'partnerSubscriptionPlans'));
+        const plans = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        return { success: true, data: plans };
+    } catch (error: any) { return { success: false, error: 'Failed to fetch partner subscription plans.' }; }
+}
+
+export async function savePartnerSubscriptionPlanAction(plan: { id?: string, name: string, price: number, features: string[] }) {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const { id, ...planData } = plan;
+        if (id) {
+            const docRef = doc(firestore, 'app-settings', 'partnerSubscriptionPlans', id);
+            await setDoc(docRef, planData, { merge: true });
+            return { success: true, data: { ...planData, id } };
+        } else {
+            const collectionRef = collection(firestore, 'app-settings', 'partnerSubscriptionPlans');
+            const newDocRef = await addDoc(collectionRef, planData);
+            return { success: true, data: { ...planData, id: newDocRef.id } };
+        }
+    } catch (error: any) { return { success: false, error: 'Failed to save partner subscription plan.' }; }
+}
+
+export async function deletePartnerSubscriptionPlanAction(planId: string) {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        await deleteDoc(doc(firestore, 'app-settings', 'partnerSubscriptionPlans', planId));
+        return { success: true };
+    } catch (error: any) { return { success: false, error: 'Failed to delete partner subscription plan.' }; }
+}
+
+
+// Coin Bundles
+export async function getCoinBundlesAction() {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const snapshot = await getDocs(collection(firestore, 'app-settings', 'coinBundles'));
+        const bundles = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        return { success: true, data: bundles };
+    } catch (error: any) { return { success: false, error: 'Failed to fetch coin bundles.' }; }
+}
+
+export async function saveCoinBundleAction(bundle: { id?: string, coins: number, price: number }) {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const { id, ...bundleData } = bundle;
+        if (id) {
+            const docRef = doc(firestore, 'app-settings', 'coinBundles', id);
+            await setDoc(docRef, bundleData, { merge: true });
+            return { success: true, data: { ...bundleData, id } };
+        } else {
+            const collectionRef = collection(firestore, 'app-settings', 'coinBundles');
+            const newDocRef = await addDoc(collectionRef, bundleData);
+            return { success: true, data: { ...bundleData, id: newDocRef.id } };
+        }
+    } catch (error: any) { return { success: false, error: 'Failed to save coin bundle.' }; }
+}
+
+export async function deleteCoinBundleAction(bundleId: string) {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) return { success: false, error: 'Unauthorized access.' };
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        await deleteDoc(doc(firestore, 'app-settings', 'coinBundles', bundleId));
+        return { success: true };
+    } catch (error: any) { return { success: false, error: 'Failed to delete coin bundle.' }; }
 }
 
     
