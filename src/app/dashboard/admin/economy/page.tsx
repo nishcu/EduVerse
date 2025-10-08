@@ -11,9 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Coins, Save } from 'lucide-react';
-import { useDoc, useFirestore } from '@/firebase';
-import { doc } from 'firebase/firestore';
-import { updateEconomySettingsAction } from '@/app/actions';
+import { getEconomySettingsAction, updateEconomySettingsAction, type EconomySettings } from '@/app/actions';
 
 const economySettingsSchema = z.object({
   pointsForPost: z.coerce.number().int().min(0, "Must be a positive number"),
@@ -35,10 +33,7 @@ const formFields: { name: keyof EconomySettingsFormValues; label: string; descri
 
 export default function EconomyManagementPage() {
   const { toast } = useToast();
-  const firestore = useFirestore();
-  
-  const settingsRef = doc(firestore, 'app-settings', 'economy');
-  const { data: economySettings, isLoading: isLoadingData } = useDoc(settingsRef);
+  const [isLoadingData, setIsLoadingData] = useState(true);
 
   const form = useForm<EconomySettingsFormValues>({
     resolver: zodResolver(economySettingsSchema),
@@ -52,10 +47,22 @@ export default function EconomyManagementPage() {
   });
 
   useEffect(() => {
-    if (economySettings) {
-      form.reset(economySettings);
+    async function fetchSettings() {
+      setIsLoadingData(true);
+      const result = await getEconomySettingsAction();
+      if (result.success && result.data) {
+        form.reset(result.data);
+      } else {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: result.error || "Could not load economy settings.",
+        })
+      }
+      setIsLoadingData(false);
     }
-  }, [economySettings, form]);
+    fetchSettings();
+  }, [form, toast]);
 
   const onSubmit = async (values: EconomySettingsFormValues) => {
     const result = await updateEconomySettingsAction(values);

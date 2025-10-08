@@ -320,6 +320,30 @@ export type EconomySettings = {
     pointsForHelping: number;
 }
 
+export async function getEconomySettingsAction() {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const settingsRef = doc(firestore, 'app-settings', 'economy');
+        const docSnap = await getDoc(settingsRef);
+
+        if (docSnap.exists()) {
+            return { success: true, data: docSnap.data() as EconomySettings };
+        } else {
+            // Return default settings if document doesn't exist
+            return { success: true, data: { pointsForPost: 0, pointsForQuiz: 0, pointsForGame: 0, pointsForDailySession: 0, pointsForHelping: 0 } };
+        }
+    } catch (error: any) {
+        console.error('Error getting economy settings:', error);
+        return { success: false, error: 'Failed to fetch economy settings.' };
+    }
+}
+
 export async function updateEconomySettingsAction(settings: EconomySettings) {
     const adminId = await getUserIdFromSession();
     const superAdminUid = process.env.ADMIN_UID;
