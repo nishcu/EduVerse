@@ -4,8 +4,9 @@
 import { ChildView } from "@/components/child-view";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, User } from "lucide-react";
 import { useState } from "react";
 
 type ControlsState = {
@@ -47,37 +48,65 @@ const controlMetadata = [
   { id: "reports", label: "Enable Weekly Activity Reports", description: "Receive an email summary of your child's progress." },
 ];
 
-const mockChild = { 
-    name: "Alex", 
-    grade: "8", 
-    school: "Spring Hills Middle", 
-    avatarId: "user-avatar"
-};
+const mockChildren = [
+    { name: "Alex", grade: "8", school: "Spring Hills Middle", avatarId: "user-avatar"},
+    { name: "Ben", grade: "5", school: "Oakwood Elementary", avatarId: "user-avatar-2"},
+];
+
 
 export default function ParentalControlsPage() {
   const [controls, setControls] = useState<ControlsState>(initialControls);
+  const [selectedChild, setSelectedChild] = useState(mockChildren[0]);
 
   const handleControlChange = (controlId: keyof ControlsState, checked: boolean) => {
     setControls(prev => ({ ...prev, [controlId]: checked }));
-    // In a real app, you would call a server action here to persist the change.
+    // In a real app, you would call a server action here to persist the change for the selectedChild.
   };
+  
+  const handleChildChange = (childName: string) => {
+    const child = mockChildren.find(c => c.name === childName);
+    if(child) {
+        setSelectedChild(child);
+    }
+  }
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center gap-4">
-        <ShieldCheck className="h-10 w-10 text-primary" />
-        <div>
-          <h1 className="font-headline text-4xl font-bold">Parental Controls</h1>
-          <p className="text-muted-foreground">
-            Manage your child&apos;s experience and keep them safe.
-          </p>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+            <ShieldCheck className="h-10 w-10 text-primary" />
+            <div>
+            <h1 className="font-headline text-4xl font-bold">Parental Controls</h1>
+            <p className="text-muted-foreground">
+                Manage your child's experience and keep them safe.
+            </p>
+            </div>
+        </div>
+        
+        <div className="w-64">
+            <Label>Select Child</Label>
+            <Select onValueChange={handleChildChange} value={selectedChild.name}>
+                <SelectTrigger>
+                    <div className="flex items-center gap-2">
+                        <User className="h-4 w-4" />
+                        <SelectValue placeholder="Select a child..." />
+                    </div>
+                </SelectTrigger>
+                <SelectContent>
+                    {mockChildren.map(child => (
+                        <SelectItem key={child.name} value={child.name}>
+                            {child.name}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
         </div>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-3">
         <Card className="shadow-lg lg:col-span-2">
           <CardHeader>
-            <CardTitle className="font-headline text-2xl">Control Panel for Alex</CardTitle>
+            <CardTitle className="font-headline text-2xl">Control Panel for {selectedChild.name}</CardTitle>
             <CardDescription>Use these settings to customize the platform rules for your child.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -99,7 +128,7 @@ export default function ParentalControlsPage() {
           </CardContent>
         </Card>
         <div className="lg:col-span-1">
-          <ChildView child={mockChild} />
+          <ChildView child={selectedChild} />
         </div>
       </div>
     </div>
