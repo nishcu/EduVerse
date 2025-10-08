@@ -28,9 +28,11 @@ function BecomePartnerDialog() {
             </AlertDialogTrigger>
             <AlertDialogContent>
                 <AlertDialogHeader>
-                <AlertDialogTitle>Partner Onboarding</AlertDialogTitle>
+                <AlertDialogTitle>Organizational Partnerships</AlertDialogTitle>
                 <AlertDialogDescription>
-                    We're excited you're interested in partnering with us! Currently, our partner onboarding process is handled directly by our team. Please contact us at partnerships@eduverse.com to get started.
+                    Our platform partners are educational institutions and organizations. The partner onboarding process is handled manually by our team and is not an individual user signup.
+                    <br/><br/>
+                    If your organization is interested in becoming a partner, please contact us at <b class='text-foreground'>partnerships@eduverse.com</b> to begin the discussion.
                 </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
