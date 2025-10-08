@@ -30,7 +30,7 @@ export function initiateAnonymousSignIn(authInstance: Auth): Promise<void> {
 }
 
 /** Initiate email/password sign-up (non-blocking). */
-export function initiateEmailSignUp(authInstance: Auth, email: string, password: string, name: string, handle: string): Promise<void> {
+export function initiateEmailSignUp(authInstance: Auth, email: string, password: string, name: string, handle: string, role: 'student' | 'parent'): Promise<void> {
   const promise = createUserWithEmailAndPassword(authInstance, email, password);
   
   promise.then(async (userCredential) => {
@@ -44,12 +44,12 @@ export function initiateEmailSignUp(authInstance: Auth, email: string, password:
       name,
       handle,
       bio: "Welcome to EduVerse Architect! This is your bio.",
-      role: 'student',
+      role: role,
       willingToTutor: false,
       medium: ['English'],
       avatarUrl: '', // Will use placeholder on profile page
-      knowledgePoints: 0,
-      wallet: 100, // Start with some welcome coins
+      knowledgePoints: role === 'student' ? 100 : 0,
+      wallet: role === 'student' ? 100 : 0, // Start with some welcome coins for students
       subscription: 'free',
       achievements: [],
       subjects: [],

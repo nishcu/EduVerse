@@ -13,6 +13,7 @@ import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { FirebaseError } from 'firebase/app';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -33,10 +34,20 @@ export default function SignupPage() {
     const password = formData.get('password') as string;
     const name = formData.get('full-name') as string;
     const handle = formData.get('handle') as string;
+    const role = formData.get('role') as 'student' | 'parent';
+
+    if (!role) {
+        toast({
+            variant: 'destructive',
+            title: 'Signup Failed',
+            description: 'Please select a role (Student or Parent).',
+        });
+        return;
+    }
     
     try {
-      // We are now passing the name and handle to be saved in the user profile.
-      await initiateEmailSignUp(auth, email, password, name, handle);
+      // We are now passing the name, handle, and role to be saved in the user profile.
+      await initiateEmailSignUp(auth, email, password, name, handle, role);
       // On successful signup, the useUser hook will trigger the redirect.
     } catch (error) {
       let title = 'An unknown error occurred';
@@ -88,13 +99,15 @@ export default function SignupPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSignup} className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="full-name">Full Name</Label>
-              <Input id="full-name" name="full-name" placeholder="John Doe" required />
-            </div>
-             <div className="grid gap-2">
-              <Label htmlFor="handle">Username</Label>
-              <Input id="handle" name="handle" placeholder="your-unique-username" required />
+            <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                <Label htmlFor="full-name">Full Name</Label>
+                <Input id="full-name" name="full-name" placeholder="John Doe" required />
+                </div>
+                <div className="grid gap-2">
+                <Label htmlFor="handle">Username</Label>
+                <Input id="handle" name="handle" placeholder="your-username" required />
+                </div>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
@@ -104,6 +117,19 @@ export default function SignupPage() {
               <Label htmlFor="password">Password</Label>
               <Input id="password" name="password" type="password" required />
             </div>
+             <div className="grid gap-2">
+                <Label>I am a...</Label>
+                <RadioGroup name="role" className="flex gap-4">
+                    <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="student" id="role-student" />
+                        <Label htmlFor="role-student">Student</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="parent" id="role-parent" />
+                        <Label htmlFor="role-parent">Parent</Label>
+                    </div>
+                </RadioGroup>
+             </div>
             <Button type="submit" className="w-full">
               Create Account
             </Button>

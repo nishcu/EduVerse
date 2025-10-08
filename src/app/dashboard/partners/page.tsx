@@ -8,6 +8,38 @@ import Link from "next/link";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { mockPartners } from "@/lib/partners-data";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
+
+function BecomePartnerDialog() {
+    return (
+        <AlertDialog>
+            <AlertDialogTrigger asChild>
+                <Button variant="secondary"><Zap className="mr-2 h-4 w-4" /> Become a Partner</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                <AlertDialogTitle>Partner Onboarding</AlertDialogTitle>
+                <AlertDialogDescription>
+                    We're excited you're interested in partnering with us! Currently, our partner onboarding process is handled directly by our team. Please contact us at partnerships@eduverse.com to get started.
+                </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogAction>Got it!</AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+    )
+}
 
 export default function PartnersPage() {
     return (
@@ -22,7 +54,7 @@ export default function PartnersPage() {
             </p>
           </div>
         </div>
-        <Button variant="secondary"><Zap className="mr-2 h-4 w-4" /> Become a Partner</Button>
+        <BecomePartnerDialog />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
