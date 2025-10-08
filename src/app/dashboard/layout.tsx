@@ -6,7 +6,7 @@ import { DashboardSidebar } from '@/components/dashboard-sidebar';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { useUser, useDoc, useMemoFirebase, useFirestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
 export default function DashboardLayout({
@@ -17,6 +17,7 @@ export default function DashboardLayout({
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const pathname = usePathname();
 
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -30,17 +31,19 @@ export default function DashboardLayout({
   useEffect(() => {
     if (!isLoading && !user) {
         router.replace('/');
+        return;
     }
-    // Only redirect if we have a user profile and they are a parent.
-    // And not already on the parental controls page.
-    if (userProfile && userProfile.role === 'parent' && window.location.pathname !== '/dashboard/parental-controls') {
-      router.replace('/dashboard/parental-controls');
+
+    if (userProfile) {
+        if (userProfile.role === 'parent' && !pathname.startsWith('/dashboard/parental-controls') && pathname !== '/dashboard/profile') {
+            router.replace('/dashboard/parental-controls');
+        } else if (userProfile.role === 'admin' && !pathname.startsWith('/dashboard/admin')) {
+            router.replace('/dashboard/admin');
+        }
     }
-  }, [isLoading, user, userProfile, router]);
+  }, [isLoading, user, userProfile, router, pathname]);
   
-  if (isLoading || !user || (userProfile?.role === 'parent' && window.location.pathname !== '/dashboard/parental-controls')) {
-    // This is the initial loading state or a redirecting state for parents.
-    // We render the layout with skeletons to avoid hydration errors.
+  if (isLoading || !user || !userProfile) {
      return (
         <SidebarProvider>
           <div className="flex min-h-screen">
@@ -50,7 +53,7 @@ export default function DashboardLayout({
                 <DashboardHeader userRole={userProfile?.role} />
                 <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
                    <div className="flex h-screen w-full items-center justify-center">
-                    {userProfile?.role === 'parent' ? 'Redirecting to parent dashboard...' : 'Loading...'}
+                    {userProfile?.role === 'parent' ? 'Redirecting to parent dashboard...' : (userProfile?.role === 'admin' ? 'Redirecting to admin panel...' : 'Loading...')}
                    </div>
                 </main>
               </div>
@@ -60,7 +63,18 @@ export default function DashboardLayout({
       );
   }
 
-  // Render the full dashboard for students or for parents on the correct page.
+  // Prevent student/parent from accessing admin pages & vice-versa
+  if (userProfile.role === 'admin' && !pathname.startsWith('/dashboard/admin')) {
+    return <div className="flex h-screen w-full items-center justify-center">Redirecting to admin panel...</div>
+  }
+  if (userProfile.role !== 'admin' && pathname.startsWith('/dashboard/admin')) {
+      router.replace('/dashboard');
+      return <div className="flex h-screen w-full items-center justify-center">Access Denied. Redirecting...</div>
+  }
+   if (userProfile.role === 'parent' && !pathname.startsWith('/dashboard/parental-controls') && pathname !== '/dashboard/profile') {
+      return <div className="flex h-screen w-full items-center justify-center">Redirecting to parent dashboard...</div>;
+  }
+
   return (
     <SidebarProvider>
       <div className="flex min-h-screen">

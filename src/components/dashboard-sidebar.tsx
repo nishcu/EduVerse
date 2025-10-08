@@ -14,6 +14,7 @@ import {
   LayoutGrid,
   MessageSquare,
   School,
+  Shield,
   ShieldCheck,
   ShoppingCart,
   Trophy,
@@ -83,11 +84,26 @@ const parentMenuItems = [
     { href: '/dashboard/profile', label: 'My Profile', icon: UserCircle },
 ];
 
+const adminMenuItems = [
+    { href: '/dashboard/admin', label: 'Admin Dashboard', icon: Shield },
+    { href: '/dashboard/admin/users', label: 'User Management', icon: Users },
+    { href: '/dashboard/admin/partners', label: 'Partner Management', icon: Handshake },
+    { href: '/dashboard/admin/content', label: 'Content Moderation', icon: Book },
+    { href: '/dashboard/profile', label: 'My Profile', icon: UserCircle },
+]
 
 export function DashboardSidebar({ userRole, isLoading }: { userRole?: 'student' | 'parent' | 'admin', isLoading: boolean }) {
   const pathname = usePathname();
   
-  const menuItems = userRole === 'parent' ? parentMenuItems : studentMenuItems;
+  const getMenuItems = () => {
+    switch (userRole) {
+        case 'parent': return parentMenuItems;
+        case 'admin': return adminMenuItems;
+        default: return studentMenuItems;
+    }
+  }
+
+  const menuItems = getMenuItems();
 
   return (
     <Sidebar>
