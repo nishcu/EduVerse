@@ -2,7 +2,7 @@
 "use server";
 
 import { generateCreativeTasks, type GenerateCreativeTasksInput } from "@/ai/flows/generate-creative-tasks";
-import { collection, getDocs, query, where, limit, addDoc, serverTimestamp, runTransaction, doc } from "firebase/firestore";
+import { collection, getDocs, query, where, limit, addDoc, serverTimestamp, runTransaction, doc, setDoc } from "firebase/firestore";
 import { getSdks } from "@/firebase/server-sdk";
 import { getAuth } from "firebase-admin/auth";
 import { cookies } from "next/headers";
@@ -113,5 +113,37 @@ export async function createPostAction(input: CreatePostInput) {
     } catch (error: any) {
         console.error('Error creating post:', error);
         return { success: false, error: error.message || 'An error occurred while creating the post.' };
+    }
+}
+
+
+export async function enrollInCourseAction(courseId: string) {
+    try {
+        const { firestore } = getSdks();
+        const cookieStore = cookies();
+        const idToken = cookieStore.get('firebaseIdToken')?.value;
+
+        if (!idToken) {
+            return { success: false, error: 'You must be logged in to enroll.' };
+        }
+        
+        const decodedToken = await getAuth().verifyIdToken(idToken);
+        const userId = decodedToken.uid;
+        
+        const enrollmentRef = doc(firestore, 'users', userId, 'enrollments', courseId);
+        
+        await setDoc(enrollmentRef, {
+            userId: userId,
+            courseId: courseId,
+            completedLessons: [],
+            lastAccessed: serverTimestamp(),
+            enrolledAt: serverTimestamp(),
+        });
+        
+        return { success: true };
+
+    } catch (error: any) {
+        console.error('Error enrolling in course:', error);
+        return { success: false, error: 'An error occurred while enrolling in the course.' };
     }
 }
