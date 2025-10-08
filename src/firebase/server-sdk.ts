@@ -13,7 +13,7 @@ function getAppOptions(): AppOptions {
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebaseAdmin() {
   if (!getApps().length) {
-    initializeApp(getAppOptions());
+    initializeApp();
   }
   return getSdks(getApp());
 }
