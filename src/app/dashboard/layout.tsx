@@ -1,4 +1,3 @@
-
 'use client';
 
 import { DashboardHeader } from '@/components/dashboard-header';
@@ -9,7 +8,11 @@ import { doc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-function RoleBasedRedirect({ children }: { children: React.ReactNode }) {
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
@@ -24,8 +27,10 @@ function RoleBasedRedirect({ children }: { children: React.ReactNode }) {
   const isLoading = isUserLoading || isProfileLoading;
 
   useEffect(() => {
-    if (!isLoading && userProfile) {
-      if (userProfile.role === 'parent') {
+    if (!isLoading && userProfile?.role === 'parent') {
+      // If the user is a parent and not already on the parental controls page, redirect them.
+      // This check prevents an infinite redirect loop.
+      if (window.location.pathname !== '/dashboard/parental-controls') {
         router.replace('/dashboard/parental-controls');
       }
     }
@@ -35,32 +40,10 @@ function RoleBasedRedirect({ children }: { children: React.ReactNode }) {
     return <div className="flex h-screen w-full items-center justify-center">Loading...</div>;
   }
   
-  if (userProfile?.role === 'parent') {
-      // While redirecting, show a loading indicator. The useEffect above will handle the navigation.
-      return <div className="flex h-screen w-full items-center justify-center">Redirecting to parent dashboard...</div>;
+  // If the user is a parent and the redirect is still processing, show a loading state.
+  if (userProfile?.role === 'parent' && window.location.pathname !== '/dashboard/parental-controls') {
+    return <div className="flex h-screen w-full items-center justify-center">Redirecting to parent dashboard...</div>;
   }
-  
-  // For students or other roles, render the children.
-  return <>{children}</>;
-}
-
-
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { user, isUserLoading } = useUser();
-   const firestore = useFirestore();
-
-  const userDocRef = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return doc(firestore, 'users', user.uid);
-  }, [firestore, user]);
-
-  const { data: userProfile, isLoading: isProfileLoading } = useDoc(userDocRef);
-
-  const isLoading = isUserLoading || isProfileLoading;
 
   return (
     <SidebarProvider>
@@ -70,9 +53,7 @@ export default function DashboardLayout({
           <div className="flex h-full flex-col">
             <DashboardHeader userRole={userProfile?.role} />
             <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
-               <RoleBasedRedirect>
-                    {children}
-                </RoleBasedRedirect>
+               {children}
             </main>
           </div>
         </SidebarInset>
