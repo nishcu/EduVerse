@@ -1,3 +1,4 @@
+
 'use client';
 
 import { DashboardHeader } from '@/components/dashboard-header';
@@ -27,6 +28,9 @@ export default function DashboardLayout({
   const isLoading = isUserLoading || isProfileLoading;
 
   useEffect(() => {
+    if (!isLoading && !user) {
+        router.replace('/');
+    }
     if (!isLoading && userProfile?.role === 'parent') {
       // If the user is a parent and not already on the parental controls page, redirect them.
       // This check prevents an infinite redirect loop.
@@ -34,16 +38,49 @@ export default function DashboardLayout({
         router.replace('/dashboard/parental-controls');
       }
     }
-  }, [isLoading, userProfile, router]);
+  }, [isLoading, user, userProfile, router]);
   
-  if (isLoading) {
-    return <div className="flex h-screen w-full items-center justify-center">Loading...</div>;
+  if (!user && isLoading) {
+    // This is the initial loading state before Firebase has determined the user's auth status.
+    // We render the layout with skeletons to avoid hydration errors.
+     return (
+        <SidebarProvider>
+          <div className="flex min-h-screen">
+            <DashboardSidebar userRole={undefined} isLoading={true} />
+            <SidebarInset>
+              <div className="flex h-full flex-col">
+                <DashboardHeader userRole={undefined} />
+                <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+                   <div className="flex h-screen w-full items-center justify-center">Loading...</div>
+                </main>
+              </div>
+            </SidebarInset>
+          </div>
+        </SidebarProvider>
+      );
   }
-  
-  // If the user is a parent and the redirect is still processing, show a loading state.
-  if (userProfile?.role === 'parent' && window.location.pathname !== '/dashboard/parental-controls') {
-    return <div className="flex h-screen w-full items-center justify-center">Redirecting to parent dashboard...</div>;
+
+  // If we are still loading the profile, or redirecting a parent, show a loading state within the layout
+  if (isLoading || (userProfile?.role === 'parent' && window.location.pathname !== '/dashboard/parental-controls')) {
+     return (
+        <SidebarProvider>
+          <div className="flex min-h-screen">
+            <DashboardSidebar userRole={userProfile?.role} isLoading={isLoading} />
+            <SidebarInset>
+              <div className="flex h-full flex-col">
+                <DashboardHeader userRole={userProfile?.role} />
+                <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+                   <div className="flex h-screen w-full items-center justify-center">
+                    {userProfile?.role === 'parent' ? 'Redirecting to parent dashboard...' : 'Loading...'}
+                   </div>
+                </main>
+              </div>
+            </SidebarInset>
+          </div>
+        </SidebarProvider>
+      );
   }
+
 
   return (
     <SidebarProvider>
