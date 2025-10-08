@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Bell, Search, Users } from 'lucide-react';
+import { Search, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -23,6 +23,7 @@ import Image from 'next/image';
 import { Logo } from './logo';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from './ui/skeleton';
+import { NotificationDropdown } from './notification-dropdown';
 
 export function DashboardHeader({ userRole }: { userRole?: 'student' | 'parent' | 'admin' }) {
   const auth = useAuth();
@@ -85,10 +86,7 @@ export function DashboardHeader({ userRole }: { userRole?: 'student' | 'parent' 
             />
           </div>
         </form>
-        <Button variant="ghost" size="icon" className="rounded-full">
-            <Bell className="h-5 w-5"/>
-            <span className="sr-only">Toggle notifications</span>
-        </Button>
+        <NotificationDropdown />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="rounded-full">
