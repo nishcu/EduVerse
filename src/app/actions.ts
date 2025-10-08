@@ -265,3 +265,44 @@ export async function addChildAction(input: AddChildInput) {
 export async function viewChildActivityAction() {
     return { success: false, error: 'This feature is not yet implemented.' };
 }
+
+
+export async function getAllUsersAction() {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.NEXT_PUBLIC_ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const usersRef = collection(firestore, 'users');
+        const q = query(usersRef, orderBy('name'));
+        const querySnapshot = await getDocs(q);
+        const users = querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        return { success: true, data: users };
+    } catch (error: any) {
+        console.error("Error getting all users:", error);
+        return { success: false, error: 'Could not fetch users.' };
+    }
+}
+
+export async function getAllPartnersAction() {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.NEXT_PUBLIC_ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const partnersRef = collection(firestore, 'partners');
+        const q = query(partnersRef, orderBy('name'));
+        const querySnapshot = await getDocs(q);
+        const partners = querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        return { success: true, data: partners };
+    } catch (error: any) {
+        console.error("Error getting all partners:", error);
+        return { success: false, error: 'Could not fetch partners.' };
+    }
+}
