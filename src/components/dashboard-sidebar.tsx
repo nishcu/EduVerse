@@ -90,6 +90,7 @@ const adminMenuItems = [
     { href: '/dashboard/admin', label: 'Admin Dashboard', icon: Shield },
     { href: '/dashboard/admin/users', label: 'User Management', icon: Users },
     { href: '/dashboard/admin/partners', label: 'Partner Management', icon: Handshake },
+    { href: '/dashboard/admin/contests', label: 'Contest Management', icon: Trophy },
     { href: '/dashboard/admin/content', label: 'Content Moderation', icon: Book },
     { href: '/dashboard/admin/monetization', label: 'Monetization', icon: DollarSign },
     { href: '/dashboard/profile', label: 'My Profile', icon: UserCircle },

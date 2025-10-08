@@ -2,7 +2,7 @@
 "use server";
 
 import { generateCreativeTasks, type GenerateCreativeTasksInput } from "@/ai/flows/generate-creative-tasks";
-import { collection, getDocs, query, orderBy, where, limit, doc, runTransaction, setDoc, serverTimestamp, updateDoc, getDoc } from "firebase/firestore";
+import { collection, getDocs, query, orderBy, where, limit, doc, runTransaction, setDoc, serverTimestamp, updateDoc, getDoc, addDoc, deleteDoc, writeBatch } from "firebase/firestore";
 import { initializeFirebaseAdmin, getSdks } from "@/firebase/server-sdk";
 import { getAuth } from "firebase-admin/auth";
 import { cookies } from "next/headers";
@@ -473,6 +473,91 @@ export async function awardDailySessionPointsAction() {
     } catch (error: any) {
         console.error('Error awarding daily session points:', error);
         return { success: false, error: 'An error occurred while awarding points.' };
+    }
+}
+
+export async function getContestsAction() {
+    const adminId = await getUserIdFromSession();
+    if (!adminId) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const contestsRef = collection(firestore, 'contests');
+        const q = query(contestsRef, orderBy('startDate', 'desc'));
+        const querySnapshot = await getDocs(q);
+        const contests = querySnapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                ...data,
+                id: doc.id,
+                startDate: data.startDate.toDate().toISOString(),
+                endDate: data.endDate.toDate().toISOString(),
+            }
+        });
+        return { success: true, data: contests };
+    } catch (error: any) {
+        console.error("Error getting contests:", error);
+        return { success: false, error: 'Could not fetch contests.' };
+    }
+}
+
+type ContestInput = {
+    id?: string;
+    title: string;
+    description: string;
+    status: 'upcoming' | 'live' | 'finished';
+    startDate: string;
+    endDate: string;
+}
+
+export async function saveContestAction(contest: ContestInput) {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const { id, ...contestData } = contest;
+        
+        const dataToSave = {
+            ...contestData,
+            startDate: new Date(contest.startDate),
+            endDate: new Date(contest.endDate),
+        };
+
+        if (id) {
+            const contestRef = doc(firestore, 'contests', id);
+            await setDoc(contestRef, dataToSave, { merge: true });
+            return { success: true, data: { ...dataToSave, id } };
+        } else {
+            const newContestRef = await addDoc(collection(firestore, 'contests'), dataToSave);
+            return { success: true, data: { ...dataToSave, id: newContestRef.id } };
+        }
+    } catch (error: any) {
+        console.error("Error saving contest:", error);
+        return { success: false, error: "Failed to save the contest." };
+    }
+}
+
+export async function deleteContestAction(contestId: string) {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const contestRef = doc(firestore, 'contests', contestId);
+        await deleteDoc(contestRef);
+        return { success: true };
+    } catch (error: any) {
+        console.error("Error deleting contest:", error);
+        return { success: false, error: "Failed to delete the contest." };
     }
 }
 

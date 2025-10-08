@@ -1,7 +1,8 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Book, Handshake, Shield, Users, DollarSign } from "lucide-react";
+import { Book, Handshake, Shield, Users, DollarSign, Trophy } from "lucide-react";
 import Link from "next/link";
 
 const adminCards = [
@@ -16,6 +17,12 @@ const adminCards = [
         description: "Approve, view, and manage partner organizations.",
         icon: Handshake,
         href: "/dashboard/admin/partners",
+    },
+    {
+        title: "Contest Management",
+        description: "Create, manage, and conclude platform-wide contests.",
+        icon: Trophy,
+        href: "/dashboard/admin/contests",
     },
     {
         title: "Content Moderation",
@@ -64,3 +71,5 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+    

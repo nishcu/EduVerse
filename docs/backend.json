@@ -655,6 +655,21 @@
             "price": { "type": "number" }
         },
         "required": ["id", "coins", "price"]
+    },
+    "Contest": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Contest",
+        "type": "object",
+        "description": "Represents a platform-wide contest or award.",
+        "properties": {
+            "id": { "type": "string" },
+            "title": { "type": "string" },
+            "description": { "type": "string" },
+            "status": { "type": "string", "enum": ["upcoming", "live", "finished"] },
+            "startDate": { "type": "string", "format": "date-time" },
+            "endDate": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "title", "status", "startDate", "endDate"]
     }
   },
   "auth": {
@@ -863,6 +878,14 @@
           "entityName": "Partner",
           "schema": { "$ref": "#/backend/entities/Partner" },
           "description": "Stores public information for partner organizations."
+        }
+      },
+      {
+        "path": "/contests/{contestId}",
+        "definition": {
+          "entityName": "Contest",
+          "schema": { "$ref": "#/backend/entities/Contest" },
+          "description": "Stores information about platform-wide contests. Publicly readable."
         }
       },
       {
