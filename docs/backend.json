@@ -62,6 +62,10 @@
             "type": "string",
             "description": "The user's KYC verification status.",
             "enum": ["not_submitted", "pending", "verified", "rejected"]
+        },
+        "active": {
+            "type": "boolean",
+            "description": "Indicates if the user account is active or deactivated."
         }
       },
       "required": ["id", "email", "handle"]
@@ -273,6 +277,10 @@
             "studentsTaught": { "type": "number" },
             "tutors": { "type": "number" }
           }
+        },
+        "status": {
+            "type": "string",
+            "enum": ["active", "pending", "inactive"]
         }
       },
       "required": ["id", "name", "description"]
@@ -428,17 +436,18 @@
       "schema": { "$ref": "#/entities/EconomySettings" },
       "description": "Stores global settings for the app's point economy. This is a singleton document."
     },
-    "/app-settings/subscriptionPlans": {
+    "/app-settings/subscriptionPlans/{planId}": {
       "schema": { "$ref": "#/entities/SubscriptionPlan" },
       "description": "Stores available subscription plans. Publicly readable."
     },
-    "/app-settings/partnerSubscriptionPlans": {
+    "/app-settings/partnerSubscriptionPlans/{planId}": {
       "schema": { "$ref": "#/entities/PartnerSubscriptionPlan" },
       "description": "Stores available subscription plans for partners. Admin-only access."
     },
-    "/app-settings/coinBundles": {
+    "/app-settings/coinBundles/{bundleId}": {
       "schema": { "$ref": "#/entities/CoinBundle" },
       "description": "Stores available coin bundles for purchase. Publicly readable."
     }
   }
 }
+
