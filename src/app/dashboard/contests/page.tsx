@@ -1,33 +1,31 @@
 
-import { ContestCard } from "@/components/contest-card";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trophy } from "lucide-react";
+'use client';
 
-const mockContests = [
-  {
-    id: "1",
-    title: "Annual Science Fair",
-    description: "Showcase your most innovative science project. Open to all grades.",
-    status: "Live",
-    endDate: "2023-12-31",
-  },
-  {
-    id: "2",
-    title: "Creative Writing Challenge",
-    description: "Submit your best short story or poem. The theme is 'The Future'.",
-    status: "Live",
-    endDate: "2023-11-30",
-  },
-  {
-    id: "3",
-    title: "Math Olympiad",
-    description: "Test your problem-solving skills against the best in the school.",
-    status: "Upcoming",
-    startDate: "2024-01-15",
-  },
-];
+import { useState, useEffect } from 'react';
+import { ContestCard } from "@/components/contest-card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Trophy, Loader2 } from "lucide-react";
+import { getContestsAction } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ContestsPage() {
+    const [contests, setContests] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+    const { toast } = useToast();
+
+    useEffect(() => {
+        async function fetchContests() {
+            const result = await getContestsAction();
+            if (result.success) {
+                setContests(result.data);
+            } else {
+                toast({ variant: 'destructive', title: "Error", description: result.error });
+            }
+            setLoading(false);
+        }
+        fetchContests();
+    }, [toast]);
+
   return (
     <div className="space-y-8">
       <div className="flex items-center gap-4">
@@ -44,7 +42,9 @@ export default function ContestsPage() {
         <div className="lg:col-span-2">
             <h2 className="font-headline text-3xl font-bold mb-6">Current & Upcoming</h2>
             <div className="space-y-6">
-                {mockContests.map(contest => (
+                {loading && <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div>}
+                {!loading && contests.length === 0 && <p className="text-muted-foreground">No contests available right now. Check back soon!</p>}
+                {!loading && contests.map(contest => (
                     <ContestCard key={contest.id} contest={contest} />
                 ))}
             </div>

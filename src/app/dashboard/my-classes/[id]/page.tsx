@@ -5,17 +5,32 @@ import { ArrowLeft, CheckCircle, Circle, PlayCircle, Video } from "lucide-react"
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { allCourses, type Lesson } from "@/lib/my-classes-data";
 import { useParams, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useState, useMemo, useEffect } from "react";
 import { useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { useFirestore } from "@/firebase/provider";
-import { doc, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "firebase/firestore";
+import { doc, updateDoc, arrayUnion, arrayRemove, serverTimestamp, getDoc, collection, query, orderBy, getDocs } from "firebase/firestore";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { findUserByIdAction } from "@/app/actions";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
+export type Lesson = {
+  id: string;
+  title: string;
+  duration: string;
+  order: number;
+};
+
+export type Course = {
+  id: string;
+  title: string;
+  description: string;
+  tutorId: string;
+  lessons: Lesson[];
+};
 
 function LessonPlayer({ lesson, open, onOpenChange }: { lesson: Lesson | null; open: boolean, onOpenChange: (open: boolean) => void }) {
     return (
@@ -47,13 +62,74 @@ function LessonPlayer({ lesson, open, onOpenChange }: { lesson: Lesson | null; o
     )
 }
 
+function InstructorCard({ tutorId }: { tutorId: string }) {
+    const [tutor, setTutor] = useState<any>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchTutor = async () => {
+            if (tutorId) {
+                setLoading(true);
+                const tutorData = await findUserByIdAction(tutorId);
+                setTutor(tutorData);
+                setLoading(false);
+            }
+        };
+        fetchTutor();
+    }, [tutorId]);
+
+    if (loading) {
+        return (
+             <Card>
+                <CardHeader>
+                    <CardTitle>About the Instructor</CardTitle>
+                </CardHeader>
+                <CardContent className="text-center space-y-3">
+                    <Skeleton className="h-20 w-20 rounded-full mx-auto" />
+                    <Skeleton className="h-5 w-32 mx-auto" />
+                    <Skeleton className="h-4 w-24 mx-auto" />
+                </CardContent>
+            </Card>
+        )
+    }
+
+    if (!tutor) {
+        return (
+            <Card>
+                <CardHeader><CardTitle>About the Instructor</CardTitle></CardHeader>
+                <CardContent><p className="text-muted-foreground">Instructor details not available.</p></CardContent>
+            </Card>
+        );
+    }
+    
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>About the Instructor</CardTitle>
+            </CardHeader>
+            <CardContent className="text-center">
+                <Avatar className="h-24 w-24 mx-auto mb-4">
+                    <AvatarImage src={tutor.avatarUrl} alt={tutor.name} />
+                    <AvatarFallback>{tutor.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <h3 className="font-bold">{tutor.name}</h3>
+                <p className="text-sm text-muted-foreground">@{tutor.handle}</p>
+                 <Button asChild variant="outline" className="mt-4 w-full">
+                    <Link href={`/dashboard/profile/${tutor.handle}`}>View Profile</Link>
+                </Button>
+            </CardContent>
+        </Card>
+    )
+}
+
 
 export default function CoursePage() {
     const params = useParams();
     const router = useRouter();
     const courseId = params.id as string;
     
-    const course = allCourses.find(c => c.id === courseId);
+    const [course, setCourse] = useState<Course | null>(null);
+    const [courseLoading, setCourseLoading] = useState(true);
     
     const { user } = useUser();
     const firestore = useFirestore();
@@ -65,7 +141,26 @@ export default function CoursePage() {
         return doc(firestore, 'users', user.uid, 'enrollments', courseId);
     }, [firestore, user, courseId]);
 
-    const { data: enrollment, isLoading } = useDoc(enrollmentDocRef);
+    const { data: enrollment, isLoading: isEnrollmentLoading } = useDoc(enrollmentDocRef);
+
+    useEffect(() => {
+        const fetchCourse = async () => {
+            if (firestore && courseId) {
+                setCourseLoading(true);
+                const courseRef = doc(firestore, 'courses', courseId);
+                const courseSnap = await getDoc(courseRef);
+                if (courseSnap.exists()) {
+                    // Assuming lessons are a subcollection. If not, adjust accordingly.
+                    const lessonsRef = collection(courseRef, 'lessons');
+                    const lessonsSnap = await getDocs(query(lessonsRef, orderBy('order')));
+                    const lessons = lessonsSnap.docs.map(d => ({...d.data(), id: d.id} as Lesson));
+                    setCourse({ ...courseSnap.data(), id: courseSnap.id, lessons } as Course);
+                }
+                setCourseLoading(false);
+            }
+        }
+        fetchCourse();
+    }, [firestore, courseId]);
 
     useEffect(() => {
         if (enrollmentDocRef) {
@@ -87,6 +182,12 @@ export default function CoursePage() {
         updateDocumentNonBlocking(enrollmentDocRef, {
             completedLessons: updatedLessons
         });
+    }
+    
+    const isLoading = isEnrollmentLoading || courseLoading;
+
+    if (isLoading) {
+        return <div>Loading course...</div>
     }
 
     if (!course) {
@@ -151,7 +252,7 @@ export default function CoursePage() {
                                         {isCompleted ? <CheckCircle className="h-6 w-6 text-green-500"/> : <Circle className="h-6 w-6 text-muted-foreground" />}
                                         <div>
                                             <h3 className={cn("font-semibold", isCompleted && "line-through text-muted-foreground")}>{lesson.order}. {lesson.title}</h3>
-                                            <p className="text-sm text-muted-foreground">{lesson.duration}</p>
+                                            <p className="text-sm text-muted-foreground">{lesson.duration || "5 min"}</p>
                                         </div>
                                     </div>
                                     <Button variant="ghost" size="icon" onClick={() => setActiveLesson(lesson)}>
@@ -164,14 +265,7 @@ export default function CoursePage() {
                 </Card>
             </div>
             <div className="md:col-span-1">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>About the Instructor</CardTitle>
-                    </CardHeader>
-                    <CardContent className="text-center">
-                        <p className="text-sm text-muted-foreground">Details about {course.tutorName} will be here.</p>
-                    </CardContent>
-                </Card>
+                <InstructorCard tutorId={course.tutorId} />
             </div>
         </div>
         </div>

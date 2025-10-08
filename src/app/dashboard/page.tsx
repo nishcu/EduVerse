@@ -20,10 +20,10 @@ import {
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useUser, useDoc, useCollection, useMemoFirebase } from '@/firebase';
-import { doc, collection, query, orderBy, limit } from 'firebase/firestore';
+import { doc, collection, query, orderBy, limit, getDoc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
 import { Skeleton } from '@/components/ui/skeleton';
-import { allCourses } from '@/lib/my-classes-data';
+import { useEffect, useState } from 'react';
 
 const featureCards = [
   { title: 'Brain Lab', icon: Sparkles, link: '/dashboard/ai-tools' },
@@ -81,6 +81,8 @@ function StatCard({ title, value, icon: Icon, description, link, color, isLoadin
 
 function ContinueLearning({ userId }: { userId: string }) {
     const firestore = useFirestore();
+    const [lastCourse, setLastCourse] = useState<any>(null);
+    const [isCourseLoading, setIsCourseLoading] = useState(true);
 
     const latestEnrollmentQuery = useMemoFirebase(() => {
         if (!firestore || !userId) return null;
@@ -91,10 +93,29 @@ function ContinueLearning({ userId }: { userId: string }) {
         );
     }, [firestore, userId]);
 
-    const { data: latestEnrollment, isLoading } = useCollection(latestEnrollmentQuery);
+    const { data: latestEnrollment, isLoading: isEnrollmentLoading } = useCollection(latestEnrollmentQuery);
     
-    const lastCourseId = latestEnrollment?.[0]?.courseId;
-    const lastCourse = allCourses.find(c => c.id === lastCourseId);
+    useEffect(() => {
+        const fetchCourse = async () => {
+            if (latestEnrollment && latestEnrollment.length > 0) {
+                const lastCourseId = latestEnrollment[0]?.courseId;
+                if(lastCourseId) {
+                    const courseRef = doc(firestore, 'courses', lastCourseId);
+                    const courseSnap = await getDoc(courseRef);
+                    if (courseSnap.exists()) {
+                        setLastCourse({ ...courseSnap.data(), id: courseSnap.id });
+                    }
+                }
+            }
+            setIsCourseLoading(false);
+        };
+
+        if (!isEnrollmentLoading) {
+            fetchCourse();
+        }
+    }, [latestEnrollment, isEnrollmentLoading, firestore]);
+    
+    const isLoading = isEnrollmentLoading || isCourseLoading;
 
     if (isLoading) {
         return (
@@ -121,7 +142,7 @@ function ContinueLearning({ userId }: { userId: string }) {
     }
     
     const enrollment = latestEnrollment?.[0];
-    const progress = enrollment && lastCourse ? Math.round((enrollment.completedLessons.length / lastCourse.lessons.length) * 100) : 0;
+    const progress = enrollment && lastCourse?.lessons?.length ? Math.round((enrollment.completedLessons.length / lastCourse.lessons.length) * 100) : 0;
 
     return (
         <div className="flex items-center justify-between rounded-lg bg-secondary p-4">

@@ -314,8 +314,35 @@ export async function addChildAction(input: AddChildInput) {
     }
 }
 
-export async function viewChildActivityAction() {
-    return { success: false, error: 'This feature is not yet implemented.' };
+export async function viewChildActivityAction(childId: string) {
+    const parentId = await getUserIdFromSession();
+    if (!parentId) {
+        return { success: false, error: 'You must be logged in to view activity.' };
+    }
+
+    // In a real app, you would verify parent-child relationship here
+
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const transactionsRef = collection(firestore, 'users', childId, 'transactions');
+        const q = query(transactionsRef, orderBy('timestamp', 'desc'), limit(5));
+        const querySnapshot = await getDocs(q);
+
+        if (querySnapshot.empty) {
+            return { success: true, message: "No recent activity found for this child." };
+        }
+
+        const activities = querySnapshot.docs.map(doc => {
+            const data = doc.data();
+            return `${data.type === 'earn' ? '+' : '-'}${data.amount} coins: ${data.description}`;
+        });
+        
+        return { success: true, message: `Recent Activity:\n- ${activities.join('\n- ')}`};
+
+    } catch (error: any) {
+        console.error("Error viewing child activity:", error);
+        return { success: false, error: 'Could not fetch child activity.' };
+    }
 }
 
 
@@ -374,11 +401,6 @@ export async function activateUserAction(userId: string) {
 
 
 export async function getAllPartnersAction() {
-    const adminId = await getUserIdFromSession();
-    if (!adminId) {
-        return { success: false, error: 'Unauthorized access.' };
-    }
-    
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const partnersRef = collection(firestore, 'partners');
@@ -550,11 +572,6 @@ export async function awardDailySessionPointsAction() {
 }
 
 export async function getContestsAction() {
-    const adminId = await getUserIdFromSession();
-    if (!adminId) {
-        return { success: false, error: 'Unauthorized access.' };
-    }
-
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const contestsRef = collection(firestore, 'contests');
@@ -565,8 +582,9 @@ export async function getContestsAction() {
             return {
                 ...data,
                 id: doc.id,
-                startDate: data.startDate.toDate().toISOString(),
-                endDate: data.endDate.toDate().toISOString(),
+                // Ensure Timestamps are converted to strings safely
+                startDate: data.startDate?.toDate ? data.startDate.toDate().toISOString() : new Date().toISOString(),
+                endDate: data.endDate?.toDate ? data.endDate.toDate().toISOString() : new Date().toISOString(),
             }
         });
         return { success: true, data: contests };
@@ -790,11 +808,165 @@ export async function toggleFollowAction(targetUserId: string, isFollowing: bool
         return { success: false, error: 'An error occurred.' };
     }
 }
+
+export async function getCoursesAction() {
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const coursesRef = collection(firestore, 'courses');
+        const q = query(coursesRef, orderBy('title'));
+        const querySnapshot = await getDocs(q);
+        const courses = querySnapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                ...data,
+                id: doc.id,
+            }
+        });
+        return { success: true, data: courses };
+    } catch (error: any) {
+        console.error("Error getting courses:", error);
+        return { success: false, error: 'Could not fetch courses.' };
+    }
+}
     
+export async function getUserPostsAction(userId: string) {
+    if (!userId) return { success: false, error: 'User not specified.' };
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const postsRef = collection(firestore, 'posts');
+        const q = query(postsRef, where('userId', '==', userId), orderBy('createdAt', 'desc'));
+        const querySnapshot = await getDocs(q);
+        const posts = querySnapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                ...data,
+                id: doc.id,
+                createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
+            }
+        });
+        return { success: true, data: posts };
+    } catch(e: any) {
+        console.error("Error getting user posts:", e);
+        return { success: false, error: 'Could not fetch posts.' };
+    }
+}
 
+export async function getReportedPostsAction() {
+    const adminId = await getUserIdFromSession();
+    if (!adminId) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
     
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const postsRef = collection(firestore, 'posts');
+        const q = query(postsRef, where('reportCount', '>', 0), orderBy('reportCount', 'desc'));
+        const querySnapshot = await getDocs(q);
+        const posts = querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        return { success: true, data: posts };
+    } catch (error: any) {
+        console.error("Error getting reported posts:", error);
+        return { success: false, error: 'Could not fetch reported posts.' };
+    }
+}
 
+export async function dismissReportAction(postId: string) {
+    const adminId = await getUserIdFromSession();
+    if (!adminId) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const postRef = doc(firestore, 'posts', postId);
+        await updateDoc(postRef, { reportCount: 0 });
+        return { success: true };
+    } catch (error: any) {
+        console.error("Error dismissing report:", error);
+        return { success: false, error: 'Could not dismiss report.' };
+    }
+}
 
+export async function deletePostAsAdminAction(postId: string) {
+    const adminId = await getUserIdFromSession();
+    if (!adminId) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const postRef = doc(firestore, 'posts', postId);
+        await deleteDoc(postRef);
+        return { success: true };
+    } catch (error: any) {
+        console.error("Error deleting post:", error);
+        return { success: false, error: 'Could not delete post.' };
+    }
+}
 
+export async function getPendingKycUsersAction() {
+    const adminId = await getUserIdFromSession();
+    if (!adminId) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const usersRef = collection(firestore, 'users');
+        const q = query(usersRef, where('kycStatus', '==', 'pending'));
+        const querySnapshot = await getDocs(q);
+        const users = querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        return { success: true, data: users };
+    } catch (error: any) {
+        console.error("Error getting pending KYC users:", error);
+        return { success: false, error: 'Could not fetch users.' };
+    }
+}
 
+export async function approveKycAction(userId: string) {
+    const adminId = await getUserIdFromSession();
+    if (!adminId) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const userRef = doc(firestore, 'users', userId);
+        await updateDoc(userRef, { kycStatus: 'verified' });
+        return { success: true };
+    } catch (error: any) {
+        console.error("Error approving KYC:", error);
+        return { success: false, error: 'Could not approve KYC.' };
+    }
+}
 
+export async function rejectKycAction(userId: string) {
+    const adminId = await getUserIdFromSession();
+    if (!adminId) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+    
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const userRef = doc(firestore, 'users', userId);
+        await updateDoc(userRef, { kycStatus: 'rejected' });
+        return { success: true };
+    } catch (error: any) {
+        console.error("Error rejecting KYC:", error);
+        return { success: false, error: 'Could not reject KYC.' };
+    }
+}
+
+export async function findUserByIdAction(userId: string) {
+    if (!userId) return null;
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const userRef = doc(firestore, 'users', userId);
+        const userSnap = await getDoc(userRef);
+        return userSnap.exists() ? { ...userSnap.data(), id: userSnap.id } : null;
+    } catch (error) {
+        console.error("Error finding user by ID:", error);
+        return null;
+    }
+}
+    

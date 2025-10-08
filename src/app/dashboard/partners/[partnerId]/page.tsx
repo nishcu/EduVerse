@@ -6,22 +6,33 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { mockPartners } from '@/lib/partners-data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { ArrowLeft, BookOpen, Briefcase, Calendar, Handshake, Mail, Trophy, Users, Globe } from 'lucide-react';
-import { mockPartnerCourses, mockPartnerContests } from '@/lib/partner-content-data';
+import { ArrowLeft, BookOpen, Briefcase, Handshake, Mail, Trophy, Users, Globe } from 'lucide-react';
 import { PartnerCourseCard } from '@/components/partner-course-card';
 import { PartnerContestCard } from '@/components/partner-contest-card';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 export default function PartnerProfilePage() {
     const params = useParams();
     const router = useRouter();
+    const firestore = useFirestore();
     const partnerId = params.partnerId as string;
-    const partner = mockPartners.find(p => p.id === partnerId);
-    
-    const partnerCourses = mockPartnerCourses.filter(c => c.partnerId === partnerId);
-    const partnerContests = mockPartnerContests.filter(c => c.partnerId === partnerId);
 
+    const partnerRef = useMemoFirebase(() => {
+        if (!firestore || !partnerId) return null;
+        return doc(firestore, 'partners', partnerId);
+    }, [firestore, partnerId]);
+
+    const { data: partner, isLoading } = useDoc(partnerRef);
+    
+    // In a real app, courses and contests would be fetched from Firestore
+    const partnerCourses: any[] = [];
+    const partnerContests: any[] = [];
+
+    if (isLoading) {
+        return <div>Loading partner...</div>
+    }
 
     if (!partner) {
         return (
@@ -38,7 +49,7 @@ export default function PartnerProfilePage() {
         );
     }
 
-    const logo = PlaceHolderImages.find(p => p.id === partner.logoId);
+    const logo = PlaceHolderImages.find(p => p.imageUrl.includes(partner.name.toLowerCase()));
     
     return (
         <div className="space-y-8">
@@ -48,14 +59,13 @@ export default function PartnerProfilePage() {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex flex-col sm:flex-row sm:items-end -mt-24 gap-4">
                         <div className="bg-background p-2 rounded-lg shadow-lg shrink-0">
-                           {logo && (
+                           {partner.logoUrl && (
                                 <Image 
-                                    src={logo.imageUrl} 
+                                    src={partner.logoUrl} 
                                     alt={`${partner.name} logo`}
                                     width={128}
                                     height={128}
                                     className="object-contain rounded-md"
-                                    data-ai-hint={logo.imageHint}
                                 />
                            )}
                         </div>
@@ -143,21 +153,21 @@ export default function PartnerProfilePage() {
                             <div className="flex items-center gap-4">
                                 <Users className="h-8 w-8 text-primary" />
                                 <div>
-                                    <p className="font-bold text-2xl">{partner.stats.studentsTaught.toLocaleString('en-US')}+</p>
+                                    <p className="font-bold text-2xl">{partner.stats?.studentsTaught.toLocaleString('en-US')}+</p>
                                     <p className="text-sm text-muted-foreground">Students Taught</p>
                                 </div>
                             </div>
                              <div className="flex items-center gap-4">
                                 <BookOpen className="h-8 w-8 text-primary" />
                                 <div>
-                                    <p className="font-bold text-2xl">{partner.stats.courses}</p>
+                                    <p className="font-bold text-2xl">{partner.stats?.courses}</p>
                                     <p className="text-sm text-muted-foreground">Courses Offered</p>
                                 </div>
                             </div>
                              <div className="flex items-center gap-4">
                                 <Briefcase className="h-8 w-8 text-primary" />
                                 <div>
-                                    <p className="font-bold text-2xl">{partner.stats.tutors}</p>
+                                    <p className="font-bold text-2xl">{partner.stats?.tutors}</p>
                                     <p className="text-sm text-muted-foreground">Expert Tutors</p>
                                 </div>
                             </div>

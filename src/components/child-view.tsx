@@ -23,10 +23,11 @@ export function ChildView({ child }: { child: Child }) {
     const { toast } = useToast();
 
     const handleViewActivity = async () => {
-        const result = await viewChildActivityAction();
+        const result = await viewChildActivityAction(child.id);
          toast({
-            title: result.success ? "Success" : "Feature Coming Soon",
-            description: result.error || "This functionality will be available shortly.",
+            title: result.success ? "Recent Activity" : "Error",
+            description: result.success ? result.message : result.error,
+            duration: result.success ? 9000 : 5000,
             variant: result.success ? "default" : "destructive"
         })
     }

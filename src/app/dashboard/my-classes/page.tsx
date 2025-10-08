@@ -5,35 +5,55 @@ import { BookOpen, CheckCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import Link from 'next/link';
-import { allCourses } from '@/lib/my-classes-data';
 import { Button } from '@/components/ui/button';
 import { useUser, useCollection, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, getDocs } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEffect, useState } from 'react';
+import { getCoursesAction } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
 
 export default function MyClassesPage() {
     const { user } = useUser();
     const firestore = useFirestore();
+    const { toast } = useToast();
+    const [allCourses, setAllCourses] = useState<any[]>([]);
+    const [coursesLoading, setCoursesLoading] = useState(true);
 
     const enrollmentsQuery = useMemoFirebase(() => {
         if (!firestore || !user) return null;
         return query(collection(firestore, 'users', user.uid, 'enrollments'), orderBy('lastAccessed', 'desc'));
     }, [firestore, user]);
 
-    const { data: enrollments, isLoading } = useCollection(enrollmentsQuery);
+    const { data: enrollments, isLoading: enrollmentsLoading } = useCollection(enrollmentsQuery);
+
+    useEffect(() => {
+        const fetchCourses = async () => {
+            const result = await getCoursesAction();
+            if(result.success) {
+                setAllCourses(result.data);
+            } else {
+                toast({ variant: 'destructive', title: 'Error', description: 'Could not load courses.'});
+            }
+            setCoursesLoading(false);
+        }
+        fetchCourses();
+    }, [toast]);
 
     const enrolledCourses = enrollments?.map(enrollment => {
-        const course = allCourses.find(c => c.id === enrollment.id); // Firestore doc id is courseId now
+        const course = allCourses.find(c => c.id === enrollment.id);
         if (!course) return null;
 
-        const progress = Math.round(((enrollment.completedLessons?.length || 0) / course.lessons.length) * 100);
+        const progress = Math.round(((enrollment.completedLessons?.length || 0) / (course.lessons?.length || 1)) * 100);
         return {
             ...course,
             progress,
             isCompleted: progress === 100
         }
     }).filter(Boolean);
+    
+    const isLoading = enrollmentsLoading || coursesLoading;
 
 
   return (
@@ -73,7 +93,7 @@ export default function MyClassesPage() {
                 <div className="flex items-start justify-between">
                     <div>
                         <CardTitle className="font-headline text-xl">{course.title}</CardTitle>
-                        <CardDescription>By {course.tutorName}</CardDescription>
+                        <CardDescription>By {course.tutorName || 'EduVerse'}</CardDescription>
                     </div>
                     {course.isCompleted && <CheckCircle className="h-6 w-6 text-green-500" />}
                 </div>
