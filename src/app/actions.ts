@@ -24,13 +24,59 @@ async function getUserIdFromSession() {
 
 
 export async function generateTaskAction(input: GenerateCreativeTasksInput) {
-  try {
-    const output = await generateCreativeTasks(input);
-    return { success: true, data: output };
-  } catch (error) {
-    console.error(error);
-    return { success: false, error: "Failed to generate task. Please try again." };
-  }
+    const userId = await getUserIdFromSession();
+    if (!userId) {
+        return { success: false, error: 'User not authenticated.' };
+    }
+
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const economySettingsRef = doc(firestore, 'app-settings', 'economy');
+        const userRef = doc(firestore, 'users', userId);
+        let taskOutput: any;
+        
+        await runTransaction(firestore, async (transaction) => {
+            const userDoc = await transaction.get(userRef);
+            if (!userDoc.exists()) {
+                throw new Error('User profile not found.');
+            }
+            const userData = userDoc.data();
+
+            const economySettingsDoc = await transaction.get(economySettingsRef);
+            const economySettings = economySettingsDoc.data() || {};
+            const costPerTask = economySettings.pointsForAITask || 5;
+
+            if ((userData.wallet || 0) < costPerTask) {
+                throw new Error(`Insufficient funds. This action costs ${costPerTask} Knowledge Coins.`);
+            }
+
+            // This is a temporary workaround to call the AI function within the transaction context.
+            // In a real-world scenario, you might separate the cost deduction and the AI call.
+            taskOutput = await generateCreativeTasks(input);
+            if (!taskOutput) {
+                throw new Error("The AI model failed to generate a task. Please try again.");
+            }
+
+            const newWalletBalance = (userData.wallet || 0) - costPerTask;
+            transaction.update(userRef, { wallet: newWalletBalance });
+            
+            const newTransactionRef = doc(collection(userRef, 'transactions'));
+            transaction.set(newTransactionRef, {
+                id: newTransactionRef.id,
+                userId,
+                amount: costPerTask,
+                type: 'spend',
+                description: 'Generated an AI Task',
+                timestamp: serverTimestamp(),
+            });
+        });
+
+        return { success: true, data: taskOutput };
+
+    } catch (error: any) {
+        console.error('Error generating AI task:', error);
+        return { success: false, error: error.message || 'An error occurred while generating the task.' };
+    }
 }
 
 export async function findUserByHandleAction(handle: string) {
@@ -318,6 +364,7 @@ export type EconomySettings = {
     pointsForGame: number;
     pointsForDailySession: number;
     pointsForHelping: number;
+    pointsForAITask: number;
 }
 
 export async function getEconomySettingsAction() {
@@ -336,7 +383,7 @@ export async function getEconomySettingsAction() {
             return { success: true, data: docSnap.data() as EconomySettings };
         } else {
             // Return default settings if document doesn't exist
-            return { success: true, data: { pointsForPost: 0, pointsForQuiz: 0, pointsForGame: 0, pointsForDailySession: 0, pointsForHelping: 0 } };
+            return { success: true, data: { pointsForPost: 0, pointsForQuiz: 0, pointsForGame: 0, pointsForDailySession: 0, pointsForHelping: 0, pointsForAITask: 0 } };
         }
     } catch (error: any) {
         console.error('Error getting economy settings:', error);

@@ -610,7 +610,8 @@
         "pointsForQuiz": { "type": "number", "description": "Points awarded for completing a quiz." },
         "pointsForGame": { "type": "number", "description": "Points awarded for playing a game." },
         "pointsForDailySession": { "type": "number", "description": "Bonus points for completing the daily session." },
-        "pointsForHelping": { "type": "number", "description": "Points awarded for helping another user in a study room." }
+        "pointsForHelping": { "type": "number", "description": "Points awarded for helping another user in a study room." },
+        "pointsForAITask": { "type": "number", "description": "Points deducted for using an AI-powered task." }
       }
     },
     "SubscriptionPlan": {
