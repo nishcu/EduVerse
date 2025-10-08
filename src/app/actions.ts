@@ -71,12 +71,7 @@ export async function createPostAction(input: CreatePostInput) {
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         
-        // Fetch economy settings
         const economySettingsRef = doc(firestore, 'app-settings', 'economy');
-        const economySettingsDoc = await getDoc(economySettingsRef);
-        const economySettings = economySettingsDoc.data() || {};
-        const pointsForPost = economySettings.pointsForPost || 10; // Default to 10 if not set
-
         const userRef = doc(firestore, 'users', userId);
         const postsRef = collection(firestore, 'posts');
         
@@ -86,6 +81,10 @@ export async function createPostAction(input: CreatePostInput) {
                 throw new Error('User profile not found.');
             }
             const userData = userDoc.data();
+
+            const economySettingsDoc = await transaction.get(economySettingsRef);
+            const economySettings = economySettingsDoc.data() || {};
+            const pointsForPost = economySettings.pointsForPost || 10;
 
             const newPostRef = doc(postsRef);
             const postData = {
@@ -103,24 +102,25 @@ export async function createPostAction(input: CreatePostInput) {
             
             transaction.set(newPostRef, postData);
 
-            // Award points for creating a post
-            const newWalletBalance = (userData.wallet || 0) + pointsForPost;
-            const newKnowledgePoints = (userData.knowledgePoints || 0) + pointsForPost;
+            if (pointsForPost > 0) {
+                const newWalletBalance = (userData.wallet || 0) + pointsForPost;
+                const newKnowledgePoints = (userData.knowledgePoints || 0) + pointsForPost;
 
-            transaction.update(userRef, {
-                wallet: newWalletBalance,
-                knowledgePoints: newKnowledgePoints,
-            });
-            
-            const newTransactionRef = doc(collection(userRef, 'transactions'));
-            transaction.set(newTransactionRef, {
-                id: newTransactionRef.id,
-                userId,
-                amount: pointsForPost,
-                type: 'earn',
-                description: 'Created a new post',
-                timestamp: serverTimestamp(),
-            });
+                transaction.update(userRef, {
+                    wallet: newWalletBalance,
+                    knowledgePoints: newKnowledgePoints,
+                });
+                
+                const newTransactionRef = doc(collection(userRef, 'transactions'));
+                transaction.set(newTransactionRef, {
+                    id: newTransactionRef.id,
+                    userId,
+                    amount: pointsForPost,
+                    type: 'earn',
+                    description: 'Created a new post',
+                    timestamp: serverTimestamp(),
+                });
+            }
         });
 
         return { success: true };
@@ -361,3 +361,57 @@ export async function updateEconomySettingsAction(settings: EconomySettings) {
         return { success: false, error: 'Failed to save economy settings.' };
     }
 }
+
+export async function awardDailySessionPointsAction() {
+    const userId = await getUserIdFromSession();
+    if (!userId) {
+        return { success: false, error: 'User not authenticated.' };
+    }
+
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const userRef = doc(firestore, 'users', userId);
+        const economySettingsRef = doc(firestore, 'app-settings', 'economy');
+        let pointsAwarded = 0;
+
+        await runTransaction(firestore, async (transaction) => {
+            const userDoc = await transaction.get(userRef);
+            if (!userDoc.exists()) {
+                throw new Error('User not found.');
+            }
+            // Add check for whether user has already received points today
+
+            const economySettingsDoc = await transaction.get(economySettingsRef);
+            const economySettings = economySettingsDoc.data() || {};
+            const pointsForDailySession = economySettings.pointsForDailySession || 50;
+            pointsAwarded = pointsForDailySession;
+
+            const userData = userDoc.data();
+            const newWalletBalance = (userData.wallet || 0) + pointsForDailySession;
+            const newKnowledgePoints = (userData.knowledgePoints || 0) + pointsForDailySession;
+
+            transaction.update(userRef, {
+                wallet: newWalletBalance,
+                knowledgePoints: newKnowledgePoints,
+            });
+
+            const newTransactionRef = doc(collection(userRef, 'transactions'));
+            transaction.set(newTransactionRef, {
+                id: newTransactionRef.id,
+                userId,
+                amount: pointsForDailySession,
+                type: 'earn',
+                description: 'Daily Session Bonus',
+                timestamp: serverTimestamp(),
+            });
+        });
+
+        return { success: true, pointsAwarded };
+
+    } catch (error: any) {
+        console.error('Error awarding daily session points:', error);
+        return { success: false, error: 'An error occurred while awarding points.' };
+    }
+}
+
+    

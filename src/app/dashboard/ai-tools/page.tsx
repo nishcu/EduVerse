@@ -4,7 +4,7 @@
 import { GenerateTaskForm } from "@/components/generate-task-form";
 import { Sparkles, Brain, CheckCircle, Trophy, Gamepad2, ALargeSmall, Hash } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -13,6 +13,8 @@ import { FocusTapsGame } from "@/components/games/focus-taps-game";
 import { WordShuffleGame } from "@/components/games/word-shuffle-game";
 import { MathQuizGame } from "@/components/games/math-quiz-game";
 import type { Game } from "@/components/games/game-card";
+import { useToast } from "@/hooks/use-toast";
+import { awardDailySessionPointsAction } from "@/app/actions";
 
 const DAILY_SESSION_GAMES: Game[] = [
   { 
@@ -41,8 +43,32 @@ const DAILY_SESSION_GAMES: Game[] = [
 function DailySession() {
   const [completedGames, setCompletedGames] = useState<string[]>([]);
   const [activeGame, setActiveGame] = useState<Game | null>(null);
+  const [sessionCompleted, setSessionCompleted] = useState(false);
+  const { toast } = useToast();
   
   const allGamesCompleted = completedGames.length === DAILY_SESSION_GAMES.length;
+
+  useEffect(() => {
+    if (allGamesCompleted && !sessionCompleted) {
+        const awardPoints = async () => {
+            const result = await awardDailySessionPointsAction();
+            if (result.success) {
+                toast({
+                    title: "Daily Session Complete!",
+                    description: `Excellent work! You've earned ${result.pointsAwarded} bonus points. Come back tomorrow for a new set of challenges.`,
+                });
+                setSessionCompleted(true);
+            } else {
+                 toast({
+                    variant: "destructive",
+                    title: "Could not award points",
+                    description: result.error,
+                });
+            }
+        };
+        awardPoints();
+    }
+  }, [allGamesCompleted, sessionCompleted, toast]);
 
   const handlePlayGame = (game: Game) => {
     setActiveGame(game);
@@ -57,13 +83,13 @@ function DailySession() {
 
   const progress = (completedGames.length / DAILY_SESSION_GAMES.length) * 100;
 
-  if (allGamesCompleted) {
+  if (sessionCompleted) {
     return (
       <Card className="shadow-lg bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800">
         <CardContent className="p-6 text-center">
           <Trophy className="h-16 w-16 text-yellow-500 mx-auto mb-4 animate-bounce" />
           <h3 className="font-headline text-2xl font-bold text-green-800 dark:text-green-300">Daily Session Complete!</h3>
-          <p className="text-muted-foreground mt-2">Excellent work! You've earned 50 bonus points. Come back tomorrow for a new set of challenges.</p>
+          <p className="text-muted-foreground mt-2">You've earned your bonus for today. Come back tomorrow for a new set of challenges.</p>
         </CardContent>
       </Card>
     );
@@ -165,3 +191,5 @@ export default function AiToolsPage() {
     </div>
   );
 }
+
+    
