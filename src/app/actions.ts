@@ -2,7 +2,7 @@
 "use server";
 
 import { generateCreativeTasks, type GenerateCreativeTasksInput } from "@/ai/flows/generate-creative-tasks";
-import { collection, getDocs, query, orderBy, where, limit, doc, runTransaction, setDoc, serverTimestamp, updateDoc, getDoc, addDoc, deleteDoc, writeBatch } from "firebase/firestore";
+import { collection, getDocs, query, orderBy, where, limit, doc, runTransaction, setDoc, serverTimestamp, updateDoc, getDoc, addDoc, deleteDoc, writeBatch, arrayUnion, arrayRemove } from "firebase/firestore";
 import { initializeFirebaseAdmin, getSdks } from "@/firebase/server-sdk";
 import { getAuth } from "firebase-admin/auth";
 import { cookies } from "next/headers";
@@ -438,7 +438,9 @@ export type EconomySettings = {
     pointsForAnsweringQuestion: number;
     pointsForVideoPost: number;
     pointsForCreatingQuiz: number;
-    pointsForPlayingGame: number;
+    rewardForGameWin: number;
+    costForGamePlay: number;
+    costForAITask: number;
     costForAIFeed: number;
     costForAIRecommendations: number;
     costForAITranslation: number;
@@ -467,7 +469,9 @@ export async function getEconomySettingsAction() {
                 pointsForAnsweringQuestion: 0,
                 pointsForVideoPost: 0,
                 pointsForCreatingQuiz: 0,
-                pointsForPlayingGame: 0,
+                rewardForGameWin: 0,
+                costForGamePlay: 0,
+                costForAITask: 0,
                 costForAIFeed: 0,
                 costForAIRecommendations: 0,
                 costForAITranslation: 0,
@@ -518,7 +522,7 @@ export async function awardDailySessionPointsAction() {
 
             const economySettingsDoc = await transaction.get(economySettingsRef);
             const economySettings = economySettingsDoc.data() || {};
-            const pointsForDailySession = economySettings.pointsForPlayingGame || 50;
+            const pointsForDailySession = economySettings.rewardForGameWin || 50;
             pointsAwarded = pointsForDailySession;
 
             const userData = userDoc.data();
@@ -765,5 +769,38 @@ export async function deleteCoinBundleAction(bundleId: string) {
         return { success: true };
     } catch (error: any) { return { success: false, error: 'Failed to delete coin bundle.' }; }
 }
+
+export async function toggleFollowAction(targetUserId: string, isFollowing: boolean) {
+    const currentUserId = await getUserIdFromSession();
+    if (!currentUserId) {
+        return { success: false, error: 'User not authenticated.' };
+    }
+    if (currentUserId === targetUserId) {
+        return { success: false, error: 'You cannot follow yourself.' };
+    }
+
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const currentUserRef = doc(firestore, 'users', currentUserId);
+        const targetUserRef = doc(firestore, 'users', targetUserId);
+        const batch = writeBatch(firestore);
+
+        if (isFollowing) {
+            // Unfollow
+            batch.update(currentUserRef, { following: arrayRemove(targetUserId) });
+            batch.update(targetUserRef, { followers: arrayRemove(currentUserId) });
+        } else {
+            // Follow
+            batch.update(currentUserRef, { following: arrayUnion(targetUserId) });
+            batch.update(targetUserRef, { followers: arrayUnion(currentUserId) });
+        }
+        await batch.commit();
+        return { success: true };
+    } catch (error: any) {
+        console.error('Error toggling follow:', error);
+        return { success: false, error: 'An error occurred.' };
+    }
+}
+    
 
     
