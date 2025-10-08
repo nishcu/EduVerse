@@ -49,9 +49,7 @@ export async function generateTaskAction(input: GenerateCreativeTasksInput) {
             if ((userData.wallet || 0) < costPerTask) {
                 throw new Error(`Insufficient funds. This action costs ${costPerTask} Knowledge Coins.`);
             }
-
-            // This is a temporary workaround to call the AI function within the transaction context.
-            // In a real-world scenario, you might separate the cost deduction and the AI call.
+            
             taskOutput = await generateCreativeTasks(input);
             if (!taskOutput) {
                 throw new Error("The AI model failed to generate a task. Please try again.");
@@ -87,7 +85,7 @@ export async function findUserByHandleAction(handle: string) {
         const querySnapshot = await getDocs(q);
 
         if (querySnapshot.empty) {
-            return { success: false, error: 'User not found.' };
+            return { success: false, error: `User with handle "@${handle}" not found.` };
         }
 
         const userDoc = querySnapshot.docs[0];
@@ -95,9 +93,9 @@ export async function findUserByHandleAction(handle: string) {
 
         return { success: true, data: userData };
 
-    } catch (error) {
+    } catch (error: any) {
         console.error('Error finding user by handle:', error);
-        return { success: false, error: 'An error occurred while searching for the user.' };
+        return { success: false, error: 'An error occurred while searching for the user. This might be due to a missing database index.' };
     }
 }
 
