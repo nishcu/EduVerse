@@ -19,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { collection, query, where, documentId } from "firebase/firestore";
 import Link from "next/link";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useParams } from "next/navigation";
 
 const AchievementIcon = ({ icon }: { icon: string }) => {
     switch (icon) {
@@ -366,17 +367,19 @@ function ParentProfile({ userProfile }: { userProfile: any }) {
 }
 
 
-export default function ProfilePage({ params }: { params: { handle: string }}) {
+export default function ProfilePage() {
+    const params = useParams();
     const { user: authUser, isUserLoading } = useUser();
     const [profileData, setProfileData] = useState<any>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const handle = params.handle as string;
 
     useEffect(() => {
         const fetchProfile = async () => {
-            if (params.handle) {
+            if (handle) {
                 setIsLoading(true);
-                const result = await findUserByHandleAction(params.handle);
+                const result = await findUserByHandleAction(handle);
                 if (result.success) {
                     setProfileData(result.data);
                 } else {
@@ -386,7 +389,7 @@ export default function ProfilePage({ params }: { params: { handle: string }}) {
             }
         };
         fetchProfile();
-    }, [params.handle]);
+    }, [handle]);
 
 
     if (isLoading || isUserLoading) {
