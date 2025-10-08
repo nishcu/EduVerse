@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import {
@@ -10,9 +9,7 @@ import {
   Film,
   Gamepad2,
   Gift,
-  GraduationCap,
   Handshake,
-  HeartHandshake,
   HelpCircle,
   LayoutGrid,
   MessageSquare,
@@ -32,6 +29,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarFooter,
+  SidebarMenuSkeleton,
 } from './ui/sidebar';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -39,7 +37,7 @@ import { Logo } from './logo';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
 
-const menuItems = [
+const studentMenuItems = [
     { href: '/dashboard', label: 'Dashboard', icon: LayoutGrid },
     { href: '/dashboard/profile', label: 'Profile', icon: UserCircle },
     { href: '/dashboard/posts', label: 'Posts', icon: LayoutGrid },
@@ -78,18 +76,18 @@ const menuItems = [
         { href: '/dashboard/partners', label: 'Partners', icon: Handshake },
       ],
     },
-    {
-      label: 'Account',
-      items: [
-        { href: '/dashboard', label: 'Student', icon: GraduationCap },
-        { href: '/dashboard/parental-controls', label: 'Parent', icon: HeartHandshake },
-        { href: '/dashboard/parental-controls', label: 'Parental Controls', icon: ShieldCheck },
-      ],
-    },
   ];
+  
+const parentMenuItems = [
+    { href: '/dashboard/parental-controls', label: 'Parental Controls', icon: ShieldCheck },
+    { href: '/dashboard/profile', label: 'My Profile', icon: UserCircle },
+];
 
-export function DashboardSidebar() {
+
+export function DashboardSidebar({ userRole, isLoading }: { userRole?: 'student' | 'parent' | 'admin', isLoading: boolean }) {
   const pathname = usePathname();
+  
+  const menuItems = userRole === 'parent' ? parentMenuItems : studentMenuItems;
 
   return (
     <Sidebar>
@@ -97,55 +95,65 @@ export function DashboardSidebar() {
         <Logo />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarMenu>
-          {menuItems.map((item, index) => (
-            <div key={index}>
-              {item.items ? (
-                <div className="mt-2">
-                  <p className="px-4 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
-                    {item.label}
-                  </p>
-                  <SidebarMenu className="py-2">
-                    {item.items.map((subItem) => (
-                      <SidebarMenuItem key={subItem.label}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={pathname === subItem.href}
-                        >
-                          <Link href={subItem.href}>
-                            <subItem.icon />
-                            <span>{subItem.label}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
-                  </SidebarMenu>
-                </div>
-              ) : (
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname === item.href}
-                  >
-                    <Link href={item.href!}>
-                      <item.icon />
-                      <span>{item.label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              )}
+         {isLoading ? (
+            <div className="p-2 space-y-2">
+                <SidebarMenuSkeleton showIcon />
+                <SidebarMenuSkeleton showIcon />
+                <SidebarMenuSkeleton showIcon />
             </div>
-          ))}
-        </SidebarMenu>
+         ) : (
+            <SidebarMenu>
+            {menuItems.map((item, index) => (
+                <div key={index}>
+                {item.items ? (
+                    <div className="mt-2">
+                    <p className="px-4 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
+                        {item.label}
+                    </p>
+                    <SidebarMenu className="py-2">
+                        {item.items.map((subItem) => (
+                        <SidebarMenuItem key={subItem.label}>
+                            <SidebarMenuButton
+                            asChild
+                            isActive={pathname === subItem.href}
+                            >
+                            <Link href={subItem.href}>
+                                <subItem.icon />
+                                <span>{subItem.label}</span>
+                            </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        ))}
+                    </SidebarMenu>
+                    </div>
+                ) : (
+                    <SidebarMenuItem>
+                    <SidebarMenuButton
+                        asChild
+                        isActive={pathname === item.href}
+                    >
+                        <Link href={item.href!}>
+                        <item.icon />
+                        <span>{item.label}</span>
+                        </Link>
+                    </SidebarMenuButton>
+                    </SidebarMenuItem>
+                )}
+                </div>
+            ))}
+            </SidebarMenu>
+         )}
       </SidebarContent>
       <SidebarFooter>
-        <Card className="m-2 bg-primary/10 border-primary/20">
-            <CardContent className="p-4 text-center">
-                <p className="text-sm font-semibold mb-2">Upgrade to Pro</p>
-                <p className="text-xs text-muted-foreground mb-4">Unlock all features and get unlimited access.</p>
-                <Button size="sm" className="w-full">Upgrade</Button>
-            </CardContent>
-        </Card>
+        {userRole === 'student' && (
+            <Card className="m-2 bg-primary/10 border-primary/20">
+                <CardContent className="p-4 text-center">
+                    <p className="text-sm font-semibold mb-2">Upgrade to Pro</p>
+                    <p className="text-xs text-muted-foreground mb-4">Unlock all features and get unlimited access.</p>
+                    <Button size="sm" className="w-full">Upgrade</Button>
+                </CardContent>
+            </Card>
+        )}
       </SidebarFooter>
     </Sidebar>
   );

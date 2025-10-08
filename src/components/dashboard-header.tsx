@@ -23,7 +23,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import { Logo } from './logo';
 
-export function DashboardHeader() {
+export function DashboardHeader({ userRole }: { userRole?: 'student' | 'parent' | 'admin' }) {
   const avatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
   const auth = useAuth();
   const router = useRouter();
@@ -53,18 +53,20 @@ export function DashboardHeader() {
             <Logo />
         </div>
       <div className="flex w-full items-center justify-end gap-4">
-        <div className="ml-auto flex items-center gap-6">
-            <div className="flex items-center gap-2 text-sm font-medium">
-                <Users className="h-4 w-4" />
-                <span><span className="font-bold">1,234</span> Following</span>
+        {userRole === 'student' && (
+             <div className="ml-auto flex items-center gap-6">
+                <div className="flex items-center gap-2 text-sm font-medium">
+                    <Users className="h-4 w-4" />
+                    <span><span className="font-bold">1,234</span> Following</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm font-medium">
+                    <Users className="h-4 w-4" />
+                    <span><span className="font-bold">5,678</span> Followers</span>
+                </div>
             </div>
-            <div className="flex items-center gap-2 text-sm font-medium">
-                <Users className="h-4 w-4" />
-                <span><span className="font-bold">5,678</span> Followers</span>
-            </div>
-        </div>
-
-        <form className="flex-initial">
+        )}
+       
+        <form className="ml-auto flex-initial">
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
@@ -92,7 +94,7 @@ export function DashboardHeader() {
             <DropdownMenuLabel>My Account</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild><Link href="/dashboard/profile">Profile</Link></DropdownMenuItem>
-            <DropdownMenuItem asChild><Link href="/dashboard/parental-controls">Parental Controls</Link></DropdownMenuItem>
+             {userRole === 'parent' && <DropdownMenuItem asChild><Link href="/dashboard/parental-controls">Parental Controls</Link></DropdownMenuItem>}
             <DropdownMenuItem>Support</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
