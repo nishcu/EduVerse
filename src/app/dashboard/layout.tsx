@@ -21,31 +21,26 @@ function RoleBasedRedirect({ children }: { children: React.ReactNode }) {
 
   const { data: userProfile, isLoading: isProfileLoading } = useDoc(userDocRef);
 
+  const isLoading = isUserLoading || isProfileLoading;
+
   useEffect(() => {
-    const isLoading = isUserLoading || isProfileLoading;
     if (!isLoading && userProfile) {
       if (userProfile.role === 'parent') {
         router.replace('/dashboard/parental-controls');
       }
     }
-  }, [isUserLoading, isProfileLoading, userProfile, router]);
+  }, [isLoading, userProfile, router]);
   
-  const isLoading = isUserLoading || (user && isProfileLoading);
-
   if (isLoading) {
     return <div className="flex h-screen w-full items-center justify-center">Loading...</div>;
   }
   
-  // For students or if role is not yet determined, show the intended children
-  if (userProfile?.role === 'student') {
-    return <>{children}</>;
-  }
-  
-  // Fallback for parent role while redirecting
   if (userProfile?.role === 'parent') {
+      // While redirecting, show a loading indicator. The useEffect above will handle the navigation.
       return <div className="flex h-screen w-full items-center justify-center">Redirecting to parent dashboard...</div>;
   }
-
+  
+  // For students or other roles, render the children.
   return <>{children}</>;
 }
 
