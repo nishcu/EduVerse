@@ -35,6 +35,7 @@ export default function SignupPage() {
       // We are not saving the other form fields to auth, that will be handled later
       // when we set up user profiles in Firestore.
       await initiateEmailSignUp(auth, email, password);
+      // On successful signup, the useUser hook will trigger the redirect.
     } catch (error) {
       let title = 'An unknown error occurred';
       let description = 'Please try again later.';

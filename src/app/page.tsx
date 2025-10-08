@@ -32,20 +32,29 @@ export default function LoginPage() {
     const password = formData.get('password') as string;
     try {
       await initiateEmailSignIn(auth, email, password);
+      // On successful login, the useUser hook will trigger the redirect.
     } catch (error) {
-      if (error instanceof FirebaseError && error.code === 'auth/invalid-credential') {
-        toast({
-          variant: 'destructive',
-          title: 'Login Failed',
-          description: 'Invalid email or password. Please try again.',
-        });
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'An unknown error occurred',
-          description: 'Please try again later.',
-        });
+       let title = 'An unknown error occurred';
+       let description = 'Please try again later.';
+
+      if (error instanceof FirebaseError) {
+        title = 'Login Failed';
+        switch(error.code) {
+            case 'auth/invalid-credential':
+            case 'auth/wrong-password':
+            case 'auth/user-not-found':
+                description = 'Invalid email or password. Please try again.';
+                break;
+            default:
+                description = error.message;
+                break;
+        }
       }
+      toast({
+          variant: 'destructive',
+          title: title,
+          description: description,
+        });
     }
   };
   
@@ -84,9 +93,6 @@ export default function LoginPage() {
             </div>
             <Button type="submit" className="w-full">
               Login
-            </Button>
-            <Button variant="outline" className="w-full">
-              Login with Google
             </Button>
           </form>
           <div className="mt-4 text-center text-sm">
