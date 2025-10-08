@@ -3,9 +3,24 @@
 
 import { generateCreativeTasks, type GenerateCreativeTasksInput } from "@/ai/flows/generate-creative-tasks";
 import { collection, getDocs, query, where, limit, addDoc, serverTimestamp, runTransaction, doc, setDoc } from "firebase/firestore";
-import { getSdks } from "@/firebase/server-sdk";
+import { getSdks, initializeFirebaseAdmin } from "@/firebase/server-sdk";
 import { getAuth } from "firebase-admin/auth";
 import { cookies } from "next/headers";
+
+initializeFirebaseAdmin();
+
+async function getUserIdFromSession() {
+    const sessionCookie = cookies().get('session')?.value;
+    if (!sessionCookie) return null;
+    try {
+        const decodedIdToken = await getAuth().verifySessionCookie(sessionCookie);
+        return decodedIdToken.uid;
+    } catch (error) {
+        console.error("Error verifying session cookie:", error);
+        return null;
+    }
+}
+
 
 export async function generateTaskAction(input: GenerateCreativeTasksInput) {
   try {
@@ -19,7 +34,7 @@ export async function generateTaskAction(input: GenerateCreativeTasksInput) {
 
 export async function findUserByHandleAction(handle: string) {
     try {
-        const { firestore } = getSdks();
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const usersRef = collection(firestore, 'users');
         const q = query(usersRef, where('handle', '==', handle), limit(1));
         const querySnapshot = await getDocs(q);
@@ -48,16 +63,12 @@ type CreatePostInput = {
 
 export async function createPostAction(input: CreatePostInput) {
     try {
-        const { firestore } = getSdks();
-        const cookieStore = cookies();
-        const idToken = cookieStore.get('firebaseIdToken')?.value;
-
-        if (!idToken) {
+        const userId = await getUserIdFromSession();
+        if (!userId) {
             return { success: false, error: 'User not authenticated.' };
         }
-        
-        const decodedToken = await getAuth().verifyIdToken(idToken);
-        const userId = decodedToken.uid;
+
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
         
         const userRef = doc(firestore, 'users', userId);
         const postsRef = collection(firestore, 'posts');
@@ -68,7 +79,7 @@ export async function createPostAction(input: CreatePostInput) {
 
         await runTransaction(firestore, async (transaction) => {
             const userDoc = await transaction.get(userRef);
-            if (!userDoc.exists) {
+            if (!userDoc.exists()) {
                 throw new Error('User profile not found.');
             }
             const userData = userDoc.data();
@@ -119,17 +130,12 @@ export async function createPostAction(input: CreatePostInput) {
 
 export async function enrollInCourseAction(courseId: string) {
     try {
-        const { firestore } = getSdks();
-        const cookieStore = cookies();
-        const idToken = cookieStore.get('firebaseIdToken')?.value;
-
-        if (!idToken) {
+        const userId = await getUserIdFromSession();
+        if (!userId) {
             return { success: false, error: 'You must be logged in to enroll.' };
         }
         
-        const decodedToken = await getAuth().verifyIdToken(idToken);
-        const userId = decodedToken.uid;
-        
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const enrollmentRef = doc(firestore, 'users', userId, 'enrollments', courseId);
         
         await setDoc(enrollmentRef, {
@@ -138,7 +144,7 @@ export async function enrollInCourseAction(courseId: string) {
             completedLessons: [],
             lastAccessed: serverTimestamp(),
             enrolledAt: serverTimestamp(),
-        });
+        }, { merge: true });
         
         return { success: true };
 
