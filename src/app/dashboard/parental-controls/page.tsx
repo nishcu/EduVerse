@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ChildView } from "@/components/child-view";
@@ -46,6 +47,13 @@ const controlMetadata = [
   { id: "reports", label: "Enable Weekly Activity Reports", description: "Receive an email summary of your child's progress." },
 ];
 
+const mockChild = { 
+    name: "Alex", 
+    grade: "8", 
+    school: "Spring Hills Middle", 
+    avatarId: "user-avatar"
+};
+
 export default function ParentalControlsPage() {
   const [controls, setControls] = useState<ControlsState>(initialControls);
 
@@ -69,8 +77,8 @@ export default function ParentalControlsPage() {
       <div className="grid gap-8 lg:grid-cols-3">
         <Card className="shadow-lg lg:col-span-2">
           <CardHeader>
-            <CardTitle className="font-headline text-2xl">Control Panel</CardTitle>
-            <CardDescription>Use these settings to customize the platform rules.</CardDescription>
+            <CardTitle className="font-headline text-2xl">Control Panel for Alex</CardTitle>
+            <CardDescription>Use these settings to customize the platform rules for your child.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {controlMetadata.map((control) => (
@@ -91,7 +99,7 @@ export default function ParentalControlsPage() {
           </CardContent>
         </Card>
         <div className="lg:col-span-1">
-          <ChildView />
+          <ChildView child={mockChild} />
         </div>
       </div>
     </div>

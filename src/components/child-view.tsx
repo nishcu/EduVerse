@@ -1,3 +1,4 @@
+
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Button } from "./ui/button";
@@ -5,18 +6,25 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Activity, BookOpen, BrainCircuit, Gamepad2 } from "lucide-react";
 import Image from "next/image";
 
-export function ChildView() {
-    const avatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
+type Child = {
+    name: string;
+    grade: string;
+    school: string;
+    avatarId: string;
+};
+
+export function ChildView({ child }: { child: Child }) {
+    const avatar = PlaceHolderImages.find(p => p.id === child.avatarId);
 
     return (
-        <Card className="shadow-lg">
+        <Card className="shadow-lg h-full">
             <CardHeader className="items-center text-center">
                 <Avatar className="h-24 w-24 border-4 border-primary">
                     {avatar && <Image src={avatar.imageUrl} alt="Child avatar" width={96} height={96} data-ai-hint={avatar.imageHint} />}
-                    <AvatarFallback>AV</AvatarFallback>
+                    <AvatarFallback>{child.name.charAt(0)}</AvatarFallback>
                 </Avatar>
-                <CardTitle className="font-headline text-2xl pt-2">Alex</CardTitle>
-                <CardDescription>Grade 8 - Spring Hills Middle</CardDescription>
+                <CardTitle className="font-headline text-2xl pt-2">{child.name}</CardTitle>
+                <CardDescription>Grade {child.grade} - {child.school}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider text-center">

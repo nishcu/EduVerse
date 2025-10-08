@@ -30,6 +30,7 @@ type UserProfile = {
   id: string;
   name: string;
   handle: string;
+  role: 'student' | 'parent';
   bio?: string;
   avatarUrl?: string;
   school?: string;
@@ -40,7 +41,7 @@ type UserProfile = {
   parentEmail?: string;
 };
 
-const profileSchema = z.object({
+const studentProfileSchema = z.object({
   name: z.string().min(1, "Name is required"),
   handle: z.string().min(3, "Username must be at least 3 characters"),
   bio: z.string().optional(),
@@ -51,6 +52,16 @@ const profileSchema = z.object({
   interests: z.string().optional(),
 });
 
+const parentProfileSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  handle: z.string().min(3, "Username must be at least 3 characters"),
+  bio: z.string().optional(),
+});
+
+const getProfileSchema = (role: 'student' | 'parent') => {
+  return role === 'parent' ? parentProfileSchema : studentProfileSchema;
+};
+
 
 export function EditProfileDialog({ user }: { user: UserProfile }) {
   const { user: authUser } = useUser();
@@ -58,12 +69,13 @@ export function EditProfileDialog({ user }: { user: UserProfile }) {
   const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
 
-  const form = useForm<z.infer<typeof profileSchema>>({
-    resolver: zodResolver(profileSchema),
+  const form = useForm({
+    resolver: zodResolver(getProfileSchema(user.role)),
     defaultValues: {
       name: user.name || '',
       handle: user.handle || '',
       bio: user.bio || '',
+      // Student specific fields
       school: user.school || '',
       grade: user.grade || '',
       syllabus: user.syllabus || '',
@@ -72,7 +84,7 @@ export function EditProfileDialog({ user }: { user: UserProfile }) {
     },
   });
 
-  const onSubmit = async (values: z.infer<typeof profileSchema>) => {
+  const onSubmit = async (values: any) => {
     if (!authUser || !firestore) {
       toast({
         variant: "destructive",
@@ -85,9 +97,18 @@ export function EditProfileDialog({ user }: { user: UserProfile }) {
     const userDocRef = doc(firestore, 'users', authUser.uid);
     
     try {
+      // Only include student-specific fields if the user is a student
       const dataToSave = {
-        ...values,
-        interests: values.interests ? values.interests.split(',').map(item => item.trim()) : [],
+        name: values.name,
+        handle: values.handle,
+        bio: values.bio,
+        ...(user.role === 'student' && {
+            school: values.school,
+            grade: values.grade,
+            syllabus: values.syllabus,
+            parentEmail: values.parentEmail,
+            interests: values.interests ? values.interests.split(',').map((item:string) => item.trim()) : [],
+        })
       };
       
       await setDoc(userDocRef, dataToSave, { merge: true });
@@ -119,7 +140,7 @@ export function EditProfileDialog({ user }: { user: UserProfile }) {
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
              <FormField
               control={form.control}
               name="name"
@@ -153,64 +174,70 @@ export function EditProfileDialog({ user }: { user: UserProfile }) {
                 </FormItem>
               )}
             />
-             <div className='grid grid-cols-2 gap-4'>
-                <FormField
-                control={form.control}
-                name="school"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>School</FormLabel>
-                    <FormControl><Input {...field} /></FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="grade"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Class/Grade</FormLabel>
-                    <FormControl><Input {...field} /></FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-             </div>
-              <FormField
-              control={form.control}
-              name="syllabus"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Syllabus / Stream</FormLabel>
-                  <FormControl><Input placeholder="e.g. CBSE, ICSE" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="parentEmail"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Parent's Email</FormLabel>
-                  <FormControl><Input type="email" placeholder="parent@example.com" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="interests"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Sports & Interests</FormLabel>
-                  <FormControl><Input placeholder="Enter interests separated by commas" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <DialogFooter>
+
+            {user.role === 'student' && (
+                <>
+                    <div className='grid grid-cols-2 gap-4'>
+                        <FormField
+                        control={form.control}
+                        name="school"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>School</FormLabel>
+                            <FormControl><Input {...field} /></FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                        <FormField
+                        control={form.control}
+                        name="grade"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Class/Grade</FormLabel>
+                            <FormControl><Input {...field} /></FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    </div>
+                    <FormField
+                        control={form.control}
+                        name="syllabus"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Syllabus / Stream</FormLabel>
+                            <FormControl><Input placeholder="e.g. CBSE, ICSE" {...field} /></FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="parentEmail"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Parent's Email</FormLabel>
+                            <FormControl><Input type="email" placeholder="parent@example.com" {...field} /></FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="interests"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Sports & Interests</FormLabel>
+                            <FormControl><Input placeholder="Enter interests separated by commas" {...field} /></FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </>
+            )}
+
+            <DialogFooter className="pt-4">
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 <Save className="mr-2 h-4 w-4" />
                 Save Changes
@@ -222,5 +249,3 @@ export function EditProfileDialog({ user }: { user: UserProfile }) {
     </Dialog>
   );
 }
-
-    

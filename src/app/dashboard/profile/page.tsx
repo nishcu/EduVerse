@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserPosts } from "@/components/user-posts";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { CheckCircle, Edit, GraduationCap, Languages, Mail, MapPin, School, ShieldAlert, ShieldCheck, Sprout, UserPlus, Users, Swords, FlaskConical, HeartHandshake, Award } from "lucide-react";
+import { CheckCircle, Edit, GraduationCap, Languages, Mail, MapPin, School, ShieldAlert, ShieldCheck, Sprout, UserPlus, Users, Swords, FlaskConical, HeartHandshake, Award, Users2 } from "lucide-react";
 import Image from "next/image";
 import { EditProfileDialog } from "@/components/edit-profile-dialog";
 import { useUser, useDoc, useMemoFirebase } from "@/firebase";
@@ -194,6 +194,11 @@ function StudentProfile({ userProfile }: { userProfile: any }) {
 
 function ParentProfile({ userProfile }: { userProfile: any }) {
     const avatar = PlaceHolderImages.find(p => p.id === userProfile?.avatarId || 'user-avatar');
+    // Mock data for multiple children
+    const mockChildren = [
+        { name: "Alex", grade: "8", school: "Spring Hills Middle", avatarId: "user-avatar"},
+        { name: "Ben", grade: "5", school: "Oakwood Elementary", avatarId: "user-avatar-2"},
+    ];
     
     return (
          <div className="space-y-8">
@@ -221,7 +226,7 @@ function ParentProfile({ userProfile }: { userProfile: any }) {
             </Card>
 
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                <div className="space-y-8 lg:col-span-2">
+                <div className="space-y-8 lg:col-span-1">
                     <Card className="shadow-lg">
                         <CardHeader>
                             <CardTitle className="font-headline">About {userProfile.name}</CardTitle>
@@ -237,9 +242,25 @@ function ParentProfile({ userProfile }: { userProfile: any }) {
                         </CardContent>
                     </Card>
                 </div>
-
-                <div className="lg:col-span-1">
-                    <ChildView />
+                
+                <div className="lg:col-span-2 space-y-6">
+                     <Card className="shadow-lg">
+                        <CardHeader>
+                            <CardTitle className="font-headline flex items-center gap-2">
+                                <Users2 />
+                                My Children
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                           {mockChildren.map(child => (
+                                <ChildView key={child.name} child={child} />
+                           ))}
+                        </CardContent>
+                    </Card>
+                    <Button variant="outline" className="w-full">
+                        <UserPlus className="mr-2 h-4 w-4"/>
+                        Add Another Child
+                    </Button>
                 </div>
             </div>
         </div>
