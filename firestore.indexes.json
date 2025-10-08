@@ -5,10 +5,7 @@
       "collectionGroup": "users",
       "queryScope": "COLLECTION",
       "fields": [
-        {
-          "fieldPath": "handle",
-          "order": "ASCENDING"
-        }
+        { "fieldPath": "handle", "order": "ASCENDING" }
       ]
     }
   ],

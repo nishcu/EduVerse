@@ -382,6 +382,7 @@ export default function ProfilePage() {
                 const result = await findUserByHandleAction(handle);
                 if (result.success) {
                     setProfileData(result.data);
+                    setError(null);
                 } else {
                     setError(result.error);
                 }
