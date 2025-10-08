@@ -8,40 +8,8 @@ import Link from "next/link";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { mockPartners } from "@/lib/partners-data";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+import { BecomePartnerDialog } from "@/components/become-partner-dialog";
 
-
-function BecomePartnerDialog() {
-    return (
-        <AlertDialog>
-            <AlertDialogTrigger asChild>
-                <Button variant="secondary"><Zap className="mr-2 h-4 w-4" /> Become a Partner</Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                <AlertDialogTitle>Organizational Partnerships</AlertDialogTitle>
-                <AlertDialogDescription>
-                    Our platform partners are educational institutions and organizations. The partner onboarding process is handled manually by our team and is not an individual user signup.
-                    <br/><br/>
-                    If your organization is interested in becoming a partner, please contact us at <b class='text-foreground'>partnerships@eduverse.com</b> to begin the discussion.
-                </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogAction>Got it!</AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
-    )
-}
 
 export default function PartnersPage() {
     return (
