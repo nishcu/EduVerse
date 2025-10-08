@@ -667,7 +667,9 @@
             "description": { "type": "string" },
             "status": { "type": "string", "enum": ["upcoming", "live", "finished"] },
             "startDate": { "type": "string", "format": "date-time" },
-            "endDate": { "type": "string", "format": "date-time" }
+            "endDate": { "type": "string", "format": "date-time" },
+            "entryFee": { "type": "number", "description": "The cost in Knowledge Coins to enter the contest." },
+            "prize": { "type": "string", "description": "A description of the prize for the winner." }
         },
         "required": ["id", "title", "status", "startDate", "endDate"]
     }

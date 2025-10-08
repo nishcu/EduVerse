@@ -510,6 +510,8 @@ type ContestInput = {
     status: 'upcoming' | 'live' | 'finished';
     startDate: string;
     endDate: string;
+    entryFee?: number;
+    prize?: string;
 }
 
 export async function saveContestAction(contest: ContestInput) {

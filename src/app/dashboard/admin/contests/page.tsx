@@ -21,7 +21,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { CalendarIcon, Loader2, MoreHorizontal, PlusCircle, Trophy, Trash2 } from 'lucide-react';
+import { CalendarIcon, Coins, Loader2, MoreHorizontal, PlusCircle, Trophy, Trash2 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 type Contest = {
@@ -31,6 +31,8 @@ type Contest = {
     status: 'upcoming' | 'live' | 'finished';
     startDate: string;
     endDate: string;
+    entryFee: number;
+    prize: string;
 };
 
 const contestSchema = z.object({
@@ -39,6 +41,8 @@ const contestSchema = z.object({
   status: z.enum(['upcoming', 'live', 'finished']),
   startDate: z.date({ required_error: "Start date is required." }),
   endDate: z.date({ required_error: "End date is required." }),
+  entryFee: z.coerce.number().int().min(0, "Entry fee cannot be negative.").default(0),
+  prize: z.string().min(3, "Prize description is required."),
 }).refine(data => data.endDate > data.startDate, {
   message: "End date must be after start date.",
   path: ["endDate"],
@@ -53,22 +57,28 @@ function ContestDialog({ contest, onSave, children }: { contest?: Contest | null
   });
 
   useEffect(() => {
-    if (contest) {
-      form.reset({
-        title: contest.title,
-        description: contest.description,
-        status: contest.status,
-        startDate: new Date(contest.startDate),
-        endDate: new Date(contest.endDate),
-      });
-    } else {
-      form.reset({
-        title: '',
-        description: '',
-        status: 'upcoming',
-        startDate: undefined,
-        endDate: undefined,
-      });
+    if (isOpen) {
+        if (contest) {
+        form.reset({
+            title: contest.title,
+            description: contest.description,
+            status: contest.status,
+            startDate: new Date(contest.startDate),
+            endDate: new Date(contest.endDate),
+            entryFee: contest.entryFee || 0,
+            prize: contest.prize || '',
+        });
+        } else {
+        form.reset({
+            title: '',
+            description: '',
+            status: 'upcoming',
+            startDate: undefined,
+            endDate: undefined,
+            entryFee: 0,
+            prize: '',
+        });
+        }
     }
   }, [contest, form, isOpen]);
 
@@ -98,17 +108,25 @@ function ContestDialog({ contest, onSave, children }: { contest?: Contest | null
           <DialogDescription>Fill in the details for the contest below.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
              <FormField control={form.control} name="title" render={({ field }) => (
                 <FormItem><FormLabel>Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
              )} />
             <FormField control={form.control} name="description" render={({ field }) => (
                 <FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
             )} />
+            <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="entryFee" render={({ field }) => (
+                    <FormItem><FormLabel>Entry Fee (Coins)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={form.control} name="prize" render={({ field }) => (
+                    <FormItem><FormLabel>Prize</FormLabel><FormControl><Input placeholder="e.g. 5,000 Coins" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+            </div>
             <div className="grid grid-cols-3 gap-4">
                 <FormField control={form.control} name="status" render={({ field }) => (
                     <FormItem><FormLabel>Status</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
                             <SelectContent>
                                 <SelectItem value="upcoming">Upcoming</SelectItem>
@@ -145,7 +163,7 @@ function ContestDialog({ contest, onSave, children }: { contest?: Contest | null
                     <FormMessage /></FormItem>
                 )} />
             </div>
-            <DialogFooter>
+            <DialogFooter className='pt-4'>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Save Contest
@@ -161,7 +179,6 @@ function ContestDialog({ contest, onSave, children }: { contest?: Contest | null
 export default function ContestManagementPage() {
   const [contests, setContests] = useState<Contest[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editingContest, setEditingContest] = useState<Contest | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -183,9 +200,9 @@ export default function ContestManagementPage() {
         if (index > -1) {
             const newContests = [...prev];
             newContests[index] = savedContest;
-            return newContests;
+            return newContests.sort((a,b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
         }
-        return [savedContest, ...prev];
+        return [savedContest, ...prev].sort((a,b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
     });
   }
 
@@ -228,13 +245,14 @@ export default function ContestManagementPage() {
               <TableRow>
                 <TableHead>Title</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Start Date</TableHead>
-                <TableHead>End Date</TableHead>
+                <TableHead>Dates</TableHead>
+                <TableHead>Entry Fee</TableHead>
+                <TableHead>Prize</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {loading && <TableRow><TableCell colSpan={5} className="h-24 text-center"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>}
+              {loading && <TableRow><TableCell colSpan={6} className="h-24 text-center"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>}
               {!loading && contests.map((contest) => (
                 <TableRow key={contest.id}>
                   <TableCell className="font-medium">{contest.title}</TableCell>
@@ -243,8 +261,12 @@ export default function ContestManagementPage() {
                       {contest.status}
                     </Badge>
                   </TableCell>
-                  <TableCell>{format(new Date(contest.startDate), "PPP")}</TableCell>
-                  <TableCell>{format(new Date(contest.endDate), "PPP")}</TableCell>
+                  <TableCell>{format(new Date(contest.startDate), "PP")} - {format(new Date(contest.endDate), "PP")}</TableCell>
+                   <TableCell className="flex items-center gap-1">
+                       <Coins className="h-4 w-4 text-amber-500" />
+                       {contest.entryFee || 0}
+                    </TableCell>
+                  <TableCell>{contest.prize}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
