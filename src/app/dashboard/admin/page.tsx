@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Book, Coins, Handshake, Shield, Users } from "lucide-react";
+import { Book, Handshake, Shield, Users, DollarSign } from "lucide-react";
 import Link from "next/link";
 
 const adminCards = [
@@ -25,10 +25,10 @@ const adminCards = [
         href: "/dashboard/admin/content",
     },
      {
-        title: "Economy Management",
-        description: "Manage points awarded for activities and store prices.",
-        icon: Coins,
-        href: "/dashboard/admin/economy",
+        title: "Monetization",
+        description: "Manage subscriptions, coin bundles, payouts, and economy.",
+        icon: DollarSign,
+        href: "/dashboard/admin/monetization",
     },
 ];
 

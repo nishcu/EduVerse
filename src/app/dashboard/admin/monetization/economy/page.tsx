@@ -10,8 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Coins, Save } from 'lucide-react';
-import { getEconomySettingsAction, updateEconomySettingsAction, type EconomySettings } from '@/app/actions';
+import { Loader2, Star, Save } from 'lucide-react';
+import { getEconomySettingsAction, updateEconomySettingsAction } from '@/app/actions';
 
 const economySettingsSchema = z.object({
   pointsForPost: z.coerce.number().int().min(0, "Must be a positive number"),
@@ -84,9 +84,9 @@ export default function EconomyManagementPage() {
   return (
     <div className="space-y-8">
       <div className="flex items-center gap-4">
-        <Coins className="h-10 w-10 text-primary" />
+        <Star className="h-10 w-10 text-primary" />
         <div>
-          <h1 className="font-headline text-4xl font-bold">Economy Management</h1>
+          <h1 className="font-headline text-4xl font-bold">Point Economy</h1>
           <p className="text-muted-foreground">Control points awarded for activities across the platform.</p>
         </div>
       </div>

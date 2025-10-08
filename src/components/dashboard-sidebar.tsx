@@ -22,6 +22,7 @@ import {
   UserCircle,
   Users,
   Wallet,
+  DollarSign,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -90,7 +91,7 @@ const adminMenuItems = [
     { href: '/dashboard/admin/users', label: 'User Management', icon: Users },
     { href: '/dashboard/admin/partners', label: 'Partner Management', icon: Handshake },
     { href: '/dashboard/admin/content', label: 'Content Moderation', icon: Book },
-    { href: '/dashboard/admin/economy', label: 'Economy', icon: Coins },
+    { href: '/dashboard/admin/monetization', label: 'Monetization', icon: DollarSign },
     { href: '/dashboard/profile', label: 'My Profile', icon: UserCircle },
 ]
 

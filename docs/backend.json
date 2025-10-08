@@ -139,6 +139,21 @@
                 "studyRooms": { "type": "boolean" },
                 "tutorContact": { "type": "boolean" }
             }
+        },
+        "bankDetails": {
+            "type": "object",
+            "description": "User's bank account details for payouts.",
+            "properties": {
+                "accountHolderName": { "type": "string" },
+                "accountNumber": { "type": "string" },
+                "ifscCode": { "type": "string" },
+                "bankName": { "type": "string" }
+            }
+        },
+        "kycStatus": {
+            "type": "string",
+            "description": "The user's KYC verification status.",
+            "enum": ["not_submitted", "pending", "verified", "rejected"]
         }
       },
       "required": [
@@ -597,6 +612,31 @@
         "pointsForDailySession": { "type": "number", "description": "Bonus points for completing the daily session." },
         "pointsForHelping": { "type": "number", "description": "Points awarded for helping another user in a study room." }
       }
+    },
+    "SubscriptionPlan": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "SubscriptionPlan",
+        "type": "object",
+        "description": "Defines a monthly subscription plan.",
+        "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "price": { "type": "number" },
+            "features": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["id", "name", "price", "features"]
+    },
+    "CoinBundle": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "CoinBundle",
+        "type": "object",
+        "description": "Defines a bundle of Knowledge Coins for purchase.",
+        "properties": {
+            "id": { "type": "string" },
+            "coins": { "type": "number" },
+            "price": { "type": "number" }
+        },
+        "required": ["id", "coins", "price"]
     }
   },
   "auth": {
@@ -813,6 +853,22 @@
           "entityName": "EconomySettings",
           "schema": { "$ref": "#/backend/entities/EconomySettings" },
           "description": "Stores global settings for the app's point economy. This is a singleton document."
+        }
+      },
+       {
+        "path": "/app-settings/subscriptionPlans",
+        "definition": {
+          "entityName": "SubscriptionPlan",
+          "schema": { "$ref": "#/backend/entities/SubscriptionPlan" },
+          "description": "Stores available subscription plans. Publicly readable."
+        }
+      },
+      {
+        "path": "/app-settings/coinBundles",
+        "definition": {
+          "entityName": "CoinBundle",
+          "schema": { "$ref": "#/backend/entities/CoinBundle" },
+          "description": "Stores available coin bundles for purchase. Publicly readable."
         }
       }
     ],
