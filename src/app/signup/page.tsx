@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -30,11 +31,12 @@ export default function SignupPage() {
     const formData = new FormData(event.currentTarget);
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
+    const name = formData.get('full-name') as string;
+    const handle = formData.get('handle') as string;
     
     try {
-      // We are not saving the other form fields to auth, that will be handled later
-      // when we set up user profiles in Firestore.
-      await initiateEmailSignUp(auth, email, password);
+      // We are now passing the name and handle to be saved in the user profile.
+      await initiateEmailSignUp(auth, email, password, name, handle);
       // On successful signup, the useUser hook will trigger the redirect.
     } catch (error) {
       let title = 'An unknown error occurred';

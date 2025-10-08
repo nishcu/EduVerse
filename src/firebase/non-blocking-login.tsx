@@ -8,6 +8,8 @@ import {
   UserCredential,
   // Assume getAuth and app are initialized elsewhere
 } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { getSdks } from '.';
 
 async function setSessionCookie(userCredential: UserCredential) {
   const idToken = await userCredential.user.getIdToken();
@@ -28,11 +30,44 @@ export function initiateAnonymousSignIn(authInstance: Auth): Promise<void> {
 }
 
 /** Initiate email/password sign-up (non-blocking). */
-export function initiateEmailSignUp(authInstance: Auth, email: string, password: string): Promise<void> {
-  // CRITICAL: Call createUserWithEmailAndPassword directly. Do NOT use 'await createUserWithEmailAndPassword(...)'.
-  return createUserWithEmailAndPassword(authInstance, email, password).then(setSessionCookie).then(() => {});
-  // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
+export function initiateEmailSignUp(authInstance: Auth, email: string, password: string, name: string, handle: string): Promise<void> {
+  const promise = createUserWithEmailAndPassword(authInstance, email, password);
+  
+  promise.then(async (userCredential) => {
+    // Once user is created in Auth, create their profile doc in Firestore.
+    const { firestore } = getSdks(authInstance.app);
+    const userDocRef = doc(firestore, 'users', userCredential.user.uid);
+    
+    await setDoc(userDocRef, {
+      id: userCredential.user.uid,
+      email,
+      name,
+      handle,
+      bio: "Welcome to EduVerse Architect! This is your bio.",
+      role: 'student',
+      willingToTutor: false,
+      medium: ['English'],
+      avatarUrl: '', // Will use placeholder on profile page
+      knowledgePoints: 0,
+      wallet: 100, // Start with some welcome coins
+      subscription: 'free',
+      achievements: [],
+      subjects: [],
+      interests: [],
+      isParentalVerified: false,
+    });
+    
+    // After creating the profile, set the session cookie.
+    await setSessionCookie(userCredential);
+  }).catch((error) => {
+    // The error will be caught by the calling function's catch block.
+    // We just re-throw it here so it propagates.
+    throw error;
+  });
+
+  return promise.then(() => {});
 }
+
 
 /** Initiate email/password sign-in (non-blocking). */
 export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): Promise<void> {
