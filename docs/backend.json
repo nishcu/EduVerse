@@ -608,7 +608,8 @@
       "properties": {
         "pointsForPost": { "type": "number", "description": "Points awarded for creating a new post." },
         "pointsForQuiz": { "type": "number", "description": "Points awarded for completing a quiz." },
-        "pointsForGame": { "type": "number", "description": "Points awarded for playing a game." },
+        "rewardForGameWin": { "type": "number", "description": "Points awarded for winning a game." },
+        "costForGamePlay": { "type": "number", "description": "Points deducted for playing a game." },
         "pointsForDailySession": { "type": "number", "description": "Bonus points for completing the daily session." },
         "pointsForHelping": { "type": "number", "description": "Points awarded for helping another user in a study room." },
         "pointsForAITask": { "type": "number", "description": "Points deducted for using an AI-powered task." }
