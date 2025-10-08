@@ -16,16 +16,7 @@ const mockPlans = [
             "Access to All Courses",
             "Priority Tutor Support",
             "Exclusive Avatar Items",
-        ]
-    },
-    {
-        id: "plus_monthly",
-        name: "Plus Tier",
-        price: 299,
-        features: [
-            "50 AI Tasks per month",
-            "Access to 5 Courses",
-            "Standard Tutor Support",
+            "No Ads",
         ]
     }
 ];
@@ -38,9 +29,9 @@ export default function SubscriptionPlansPage() {
                 <div className="flex items-center gap-4">
                     <Coins className="h-10 w-10 text-primary" />
                     <div>
-                    <h1 className="font-headline text-4xl font-bold">Subscription Plans</h1>
+                    <h1 className="font-headline text-4xl font-bold">Subscription Plan</h1>
                     <p className="text-muted-foreground">
-                        Create and manage monthly subscription tiers for students.
+                        Create and manage the premium subscription tier for students.
                     </p>
                     </div>
                 </div>

@@ -60,7 +60,7 @@ export function GenerateTaskForm() {
             <CardHeader>
               <CardTitle className="font-headline text-2xl">AI Task Generator</CardTitle>
               <CardDescription>
-                Use AI to generate creative and educational tasks on any topic. Using this tool may consume "AI Task" credits based on your subscription plan.
+                Use AI to generate creative tasks. Using this tool will consume Knowledge Coins from your wallet.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
