@@ -13,6 +13,7 @@ import {
   Handshake,
   HelpCircle,
   LayoutGrid,
+  LifeBuoy,
   MessageSquare,
   School,
   Shield,
@@ -81,11 +82,13 @@ const studentMenuItems = [
         { href: '/dashboard/billing', label: 'Billing', icon: CreditCard },
       ],
     },
+     { href: '/dashboard/support', label: 'Support', icon: LifeBuoy },
   ];
   
 const parentMenuItems = [
     { href: '/dashboard/parental-controls', label: 'Parental Controls', icon: ShieldCheck },
     { href: '/dashboard/profile', label: 'My Profile', icon: UserCircle },
+    { href: '/dashboard/support', label: 'Support', icon: LifeBuoy },
 ];
 
 const adminMenuItems = [
@@ -96,6 +99,7 @@ const adminMenuItems = [
     { href: '/dashboard/admin/content', label: 'Content Moderation', icon: Book },
     { href: '/dashboard/admin/monetization', label: 'Monetization', icon: DollarSign },
     { href: '/dashboard/profile', label: 'My Profile', icon: UserCircle },
+    { href: '/dashboard/support', label: 'Support', icon: LifeBuoy },
 ]
 
 export function DashboardSidebar({ userRole, isLoading }: { userRole?: 'student' | 'parent' | 'admin', isLoading: boolean }) {
@@ -182,5 +186,3 @@ export function DashboardSidebar({ userRole, isLoading }: { userRole?: 'student'
     </Sidebar>
   );
 }
-
-    
