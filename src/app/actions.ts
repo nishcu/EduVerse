@@ -656,7 +656,7 @@ export async function deleteContestAction(contestId: string) {
 export async function getSubscriptionPlansAction() {
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
-        const plansCollectionRef = collection(firestore, 'app-settings', 'subscriptionPlans');
+        const plansCollectionRef = collection(firestore, 'app-settings/subscriptionPlans');
         const snapshot = await getDocs(plansCollectionRef);
         const plans = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
         return { success: true, data: plans };
@@ -673,7 +673,7 @@ export async function saveSubscriptionPlanAction(plan: { id?: string, name: stri
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const { id, ...planData } = plan;
-        const collectionRef = collection(firestore, 'app-settings', 'subscriptionPlans');
+        const collectionRef = collection(firestore, 'app-settings/subscriptionPlans');
         if (id) {
             await setDoc(doc(collectionRef, id), planData, { merge: true });
             return { success: true, data: { ...planData, id } };
@@ -689,7 +689,7 @@ export async function deleteSubscriptionPlanAction(planId: string) {
     if (!adminId) return { success: false, error: 'Unauthorized access.' };
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
-        await deleteDoc(doc(firestore, 'app-settings', 'subscriptionPlans', planId));
+        await deleteDoc(doc(firestore, 'app-settings/subscriptionPlans', planId));
         return { success: true };
     } catch (error: any) { return { success: false, error: 'Failed to delete subscription plan.' }; }
 }
@@ -700,7 +700,7 @@ export async function getPartnerSubscriptionPlansAction() {
     if (!adminId) return { success: false, error: 'Unauthorized access.' };
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
-        const plansCollectionRef = collection(firestore, 'app-settings', 'partnerSubscriptionPlans');
+        const plansCollectionRef = collection(firestore, 'app-settings/partnerSubscriptionPlans');
         const snapshot = await getDocs(plansCollectionRef);
         const plans = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
         return { success: true, data: plans };
@@ -713,7 +713,7 @@ export async function savePartnerSubscriptionPlanAction(plan: { id?: string, nam
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const { id, ...planData } = plan;
-        const collectionRef = collection(firestore, 'app-settings', 'partnerSubscriptionPlans');
+        const collectionRef = collection(firestore, 'app-settings/partnerSubscriptionPlans');
         if (id) {
             await setDoc(doc(collectionRef, id), planData, { merge: true });
             return { success: true, data: { ...planData, id } };
@@ -729,7 +729,7 @@ export async function deletePartnerSubscriptionPlanAction(planId: string) {
     if (!adminId) return { success: false, error: 'Unauthorized access.' };
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
-        await deleteDoc(doc(firestore, 'app-settings', 'partnerSubscriptionPlans', planId));
+        await deleteDoc(doc(firestore, 'app-settings/partnerSubscriptionPlans', planId));
         return { success: true };
     } catch (error: any) { return { success: false, error: 'Failed to delete partner subscription plan.' }; }
 }
@@ -739,7 +739,7 @@ export async function deletePartnerSubscriptionPlanAction(planId: string) {
 export async function getCoinBundlesAction() {
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
-        const bundlesCollectionRef = collection(firestore, 'app-settings', 'coinBundles');
+        const bundlesCollectionRef = collection(firestore, 'app-settings/coinBundles');
         const snapshot = await getDocs(bundlesCollectionRef);
         const bundles = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
         return { success: true, data: bundles };
@@ -756,7 +756,7 @@ export async function saveCoinBundleAction(bundle: { id?: string, coins: number,
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const { id, ...bundleData } = bundle;
-        const collectionRef = collection(firestore, 'app-settings', 'coinBundles');
+        const collectionRef = collection(firestore, 'app-settings/coinBundles');
         if (id) {
             await setDoc(doc(collectionRef, id), bundleData, { merge: true });
             return { success: true, data: { ...bundleData, id } };
@@ -772,7 +772,7 @@ export async function deleteCoinBundleAction(bundleId: string) {
     if (!adminId) return { success: false, error: 'Unauthorized access.' };
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
-        await deleteDoc(doc(firestore, 'app-settings', 'coinBundles', bundleId));
+        await deleteDoc(doc(firestore, 'app-settings/coinBundles', bundleId));
         return { success: true };
     } catch (error: any) { return { success: false, error: 'Failed to delete coin bundle.' }; }
 }
@@ -969,4 +969,7 @@ export async function findUserByIdAction(userId: string) {
         return null;
     }
 }
+    
+
+
     
