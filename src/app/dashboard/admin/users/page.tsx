@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { getAllUsersAction } from '@/app/actions';
+import { getAllUsersAction, activateUserAction, deactivateUserAction } from '@/app/actions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,9 +30,7 @@ export default function UserManagementPage() {
     async function fetchUsers() {
       const result = await getAllUsersAction();
       if (result.success) {
-        // Add a mock active status for demonstration
-        const usersWithStatus = result.data.map((u: any) => ({...u, active: u.name !== "Ben"}));
-        setUsers(usersWithStatus);
+        setUsers(result.data);
       } else {
         toast({ variant: 'destructive', title: "Error", description: result.error });
       }
@@ -41,16 +39,24 @@ export default function UserManagementPage() {
     fetchUsers();
   }, [toast]);
   
-  const handleDeactivate = (userId: string) => {
-    toast({ variant: 'destructive', title: 'User Deactivated', description: `User ${userId} has been deactivated.` });
-    // In real app, call server action and update state
-    setUsers(users.map(u => u.id === userId ? {...u, active: false} : u));
+  const handleDeactivate = async (userId: string) => {
+    const result = await deactivateUserAction(userId);
+    if(result.success) {
+        toast({ variant: 'destructive', title: 'User Deactivated', description: `User has been deactivated.` });
+        setUsers(users.map(u => u.id === userId ? {...u, active: false} : u));
+    } else {
+        toast({ variant: 'destructive', title: 'Error', description: result.error });
+    }
   }
   
-  const handleActivate = (userId: string) => {
-    toast({ title: 'User Activated', description: `User ${userId} has been activated.` });
-    // In real app, call server action and update state
-    setUsers(users.map(u => u.id === userId ? {...u, active: true} : u));
+  const handleActivate = async (userId: string) => {
+    const result = await activateUserAction(userId);
+     if(result.success) {
+        toast({ title: 'User Activated', description: `User has been activated.` });
+        setUsers(users.map(u => u.id === userId ? {...u, active: true} : u));
+    } else {
+        toast({ variant: 'destructive', title: 'Error', description: result.error });
+    }
   }
 
   return (
@@ -121,6 +127,11 @@ export default function UserManagementPage() {
                   </TableCell>
                 </TableRow>
               ))}
+               {!loading && users.length === 0 && (
+                <TableRow>
+                    <TableCell colSpan={7} className="text-center h-24">No users found.</TableCell>
+                </TableRow>
+               )}
             </TableBody>
           </Table>
         </CardContent>

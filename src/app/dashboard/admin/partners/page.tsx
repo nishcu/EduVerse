@@ -1,13 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { getAllPartnersAction } from '@/app/actions';
+import { getAllPartnersAction, approvePartnerAction, deactivatePartnerAction } from '@/app/actions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Check, Handshake, MoreHorizontal, X, Loader2 } from 'lucide-react';
+import { Check, Handshake, X, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 // This would come from your data model
@@ -27,12 +26,7 @@ export default function PartnerManagementPage() {
     async function fetchPartners() {
       const result = await getAllPartnersAction();
       if (result.success) {
-        // Add a mock status for demonstration
-        const partnersWithStatus = result.data.map((p: any) => ({
-            ...p,
-            status: p.name.includes('Code') ? 'pending' : 'active'
-        }))
-        setPartners(partnersWithStatus);
+        setPartners(result.data);
       } else {
         toast({ variant: 'destructive', title: "Error", description: result.error });
       }
@@ -41,16 +35,24 @@ export default function PartnerManagementPage() {
     fetchPartners();
   }, [toast]);
 
-  const handleApprove = (partnerId: string) => {
-    toast({ title: 'Partner Approved', description: `Partner has been approved and is now active.` });
-    // In real app, call server action and update state
-    setPartners(partners.map(p => p.id === partnerId ? {...p, status: 'active'} : p));
+  const handleApprove = async (partnerId: string) => {
+    const result = await approvePartnerAction(partnerId);
+    if(result.success) {
+        toast({ title: 'Partner Approved', description: `Partner has been approved and is now active.` });
+        setPartners(partners.map(p => p.id === partnerId ? {...p, status: 'active'} : p));
+    } else {
+        toast({ variant: 'destructive', title: 'Error', description: result.error });
+    }
   }
   
-  const handleDeactivate = (partnerId: string) => {
-    toast({ variant: 'destructive', title: 'Partner Deactivated', description: `Partner has been deactivated.` });
-     // In real app, call server action and update state
-    setPartners(partners.map(p => p.id === partnerId ? {...p, status: 'inactive'} : p));
+  const handleDeactivate = async (partnerId: string) => {
+    const result = await deactivatePartnerAction(partnerId);
+     if(result.success) {
+        toast({ variant: 'destructive', title: 'Partner Deactivated', description: `Partner has been deactivated.` });
+        setPartners(partners.map(p => p.id === partnerId ? {...p, status: 'inactive'} : p));
+    } else {
+        toast({ variant: 'destructive', title: 'Error', description: result.error });
+    }
   }
 
   return (
@@ -102,6 +104,11 @@ export default function PartnerManagementPage() {
                   </TableCell>
                 </TableRow>
               ))}
+               {!loading && partners.length === 0 && (
+                <TableRow>
+                    <TableCell colSpan={4} className="text-center h-24">No partners found.</TableCell>
+                </TableRow>
+               )}
             </TableBody>
           </Table>
         </CardContent>
