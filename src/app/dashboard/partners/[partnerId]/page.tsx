@@ -9,12 +9,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { mockPartners } from '@/lib/partners-data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ArrowLeft, BookOpen, Briefcase, Calendar, Handshake, Mail, Trophy, Users, Globe } from 'lucide-react';
+import { mockPartnerCourses, mockPartnerContests } from '@/lib/partner-content-data';
+import { PartnerCourseCard } from '@/components/partner-course-card';
+import { PartnerContestCard } from '@/components/partner-contest-card';
 
 export default function PartnerProfilePage() {
     const params = useParams();
     const router = useRouter();
     const partnerId = params.partnerId as string;
     const partner = mockPartners.find(p => p.id === partnerId);
+    
+    const partnerCourses = mockPartnerCourses.filter(c => c.partnerId === partnerId);
+    const partnerContests = mockPartnerContests.filter(c => c.partnerId === partnerId);
+
 
     if (!partner) {
         return (
@@ -89,9 +96,19 @@ export default function PartnerProfilePage() {
                             <CardTitle>Our Courses</CardTitle>
                             <CardDescription>Courses offered in partnership with {partner.name}.</CardDescription>
                         </CardHeader>
-                        <CardContent className="text-center text-muted-foreground py-12">
-                             <BookOpen className="h-12 w-12 mx-auto text-gray-300" />
-                             <p className="mt-4 font-semibold">Courses coming soon!</p>
+                        <CardContent>
+                            {partnerCourses.length > 0 ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {partnerCourses.map(course => (
+                                        <PartnerCourseCard key={course.id} course={course} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-center text-muted-foreground py-12">
+                                     <BookOpen className="h-12 w-12 mx-auto text-gray-300" />
+                                     <p className="mt-4 font-semibold">Courses coming soon!</p>
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
 
@@ -100,9 +117,19 @@ export default function PartnerProfilePage() {
                             <CardTitle>Upcoming Contests & Batches</CardTitle>
                             <CardDescription>Join our upcoming events and learning cohorts.</CardDescription>
                         </CardHeader>
-                        <CardContent className="text-center text-muted-foreground py-12">
-                             <Trophy className="h-12 w-12 mx-auto text-gray-300" />
-                             <p className="mt-4 font-semibold">No contests or batches scheduled right now.</p>
+                        <CardContent>
+                             {partnerContests.length > 0 ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {partnerContests.map(contest => (
+                                        <PartnerContestCard key={contest.id} contest={contest} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-center text-muted-foreground py-12">
+                                    <Trophy className="h-12 w-12 mx-auto text-gray-300" />
+                                    <p className="mt-4 font-semibold">No contests or batches scheduled right now.</p>
+                                </div>
+                             )}
                         </CardContent>
                     </Card>
 
@@ -156,4 +183,3 @@ export default function PartnerProfilePage() {
         </div>
     );
 }
-
