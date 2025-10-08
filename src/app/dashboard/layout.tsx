@@ -58,7 +58,7 @@ export default function DashboardLayout({
               <div className="flex h-full flex-col">
                 <DashboardHeader userRole={effectiveRole} />
                 <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
-                   <div className="flex h-screen w-full items-center justify-center">
+                   <div className="flex h-[calc(100vh_-_theme(spacing.16))] w-full items-center justify-center">
                      Loading...
                    </div>
                 </main>

@@ -2,7 +2,7 @@
 "use server";
 
 import { generateCreativeTasks, type GenerateCreativeTasksInput } from "@/ai/flows/generate-creative-tasks";
-import { collection, getDocs, query, where, limit, doc, runTransaction, setDoc, serverTimestamp, updateDoc } from "firebase/firestore";
+import { collection, getDocs, query, orderBy, where, limit, doc, runTransaction, setDoc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { initializeFirebaseAdmin, getSdks } from "@/firebase/server-sdk";
 import { getAuth } from "firebase-admin/auth";
 import { cookies } from "next/headers";
@@ -269,7 +269,7 @@ export async function viewChildActivityAction() {
 
 export async function getAllUsersAction() {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.NEXT_PUBLIC_ADMIN_UID;
+    const superAdminUid = process.env.ADMIN_UID;
     if (!adminId || adminId !== superAdminUid) {
         return { success: false, error: 'Unauthorized access.' };
     }
@@ -289,7 +289,7 @@ export async function getAllUsersAction() {
 
 export async function getAllPartnersAction() {
     const adminId = await getUserIdFromSession();
-    const superAdminUid = process.env.NEXT_PUBLIC_ADMIN_UID;
+    const superAdminUid = process.env.ADMIN_UID;
     if (!adminId || adminId !== superAdminUid) {
         return { success: false, error: 'Unauthorized access.' };
     }
