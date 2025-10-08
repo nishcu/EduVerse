@@ -2,7 +2,7 @@
 "use server";
 
 import { generateCreativeTasks, type GenerateCreativeTasksInput } from "@/ai/flows/generate-creative-tasks";
-import { collection, getDocs, query, where, limit, addDoc, serverTimestamp, runTransaction, doc, setDoc } from "firebase/firestore";
+import { collection, getDocs, query, where, limit, doc, runTransaction, setDoc, serverTimestamp } from "firebase/firestore";
 import { getSdks } from "@/firebase/server-sdk";
 import { initializeFirebaseAdmin } from "@/firebase/server-sdk";
 import { getAuth } from "firebase-admin/auth";
@@ -73,11 +73,7 @@ export async function createPostAction(input: CreatePostInput) {
         
         const userRef = doc(firestore, 'users', userId);
         const postsRef = collection(firestore, 'posts');
-        const transactionsRef = collection(userRef, 'transactions');
         
-        const newPostRef = doc(postsRef); // Create a reference for the new post
-        const newTransactionRef = doc(transactionsRef); // Create a reference for the new transaction
-
         await runTransaction(firestore, async (transaction) => {
             const userDoc = await transaction.get(userRef);
             if (!userDoc.exists()) {
@@ -85,10 +81,11 @@ export async function createPostAction(input: CreatePostInput) {
             }
             const userData = userDoc.data();
 
+            const newPostRef = doc(postsRef); // Create a reference for the new post
             const postData = {
                 ...input,
                 id: newPostRef.id,
-                userId: userId,
+                userId: userId, // Correctly use userId from session
                 authorName: userData?.name || 'Anonymous',
                 authorHandle: userData?.handle || 'anonymous',
                 authorAvatarUrl: userData?.avatarUrl || '',
@@ -111,7 +108,9 @@ export async function createPostAction(input: CreatePostInput) {
             });
             
             // Create a record of the transaction
+            const newTransactionRef = doc(collection(userRef, 'transactions'));
             transaction.set(newTransactionRef, {
+                id: newTransactionRef.id,
                 userId,
                 amount: pointsForPost,
                 type: 'earn',
@@ -120,7 +119,7 @@ export async function createPostAction(input: CreatePostInput) {
             });
         });
 
-        return { success: true, data: { id: newPostRef.id } };
+        return { success: true };
 
     } catch (error: any) {
         console.error('Error creating post:', error);

@@ -4,23 +4,10 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 
 function getAppOptions(): AppOptions {
-    const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-
-    if (serviceAccount) {
-        try {
-            const serviceAccountJson = JSON.parse(serviceAccount);
-            return {
-                credential: {
-                    projectId: serviceAccountJson.project_id,
-                    clientEmail: serviceAccountJson.client_email,
-                    privateKey: serviceAccountJson.private_key,
-                },
-            };
-        } catch (e: any) {
-            console.error('Error parsing FIREBASE_SERVICE_ACCOUNT:', e.message);
-        }
-    }
-    // Fallback for other environments or if service account is not set
+    // In a deployed Firebase environment (like App Hosting),
+    // initializeApp() automatically discovers the configuration.
+    // Locally, it relies on the GOOGLE_APPLICATION_CREDENTIALS env var.
+    // We remove the dependency on the problematic FIREBASE_SERVICE_ACCOUNT.
     return {};
 }
 
