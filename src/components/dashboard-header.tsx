@@ -1,9 +1,11 @@
+
+'use client';
+
 import Link from 'next/link';
-import {
-  Bell,
-  Search,
-  Users,
-} from 'lucide-react';
+import { Bell, Search, Users } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -23,6 +25,24 @@ import { Logo } from './logo';
 
 export function DashboardHeader() {
   const avatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      // Sign out from Firebase client
+      await signOut(auth);
+      
+      // Call the API route to destroy the session cookie
+      await fetch('/api/auth/session', { method: 'POST' });
+
+      // Redirect to the login page
+      router.push('/');
+    } catch (error) {
+      console.error("Error during logout:", error);
+    }
+  };
+
 
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6">
@@ -75,7 +95,7 @@ export function DashboardHeader() {
             <DropdownMenuItem asChild><Link href="/dashboard/parental-controls">Parental Controls</Link></DropdownMenuItem>
             <DropdownMenuItem>Support</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild><Link href="/">Logout</Link></DropdownMenuItem>
+            <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
