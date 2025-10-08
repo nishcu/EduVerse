@@ -6,6 +6,7 @@ import { Search, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import { useState } from 'react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -24,10 +25,14 @@ import { Logo } from './logo';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from './ui/skeleton';
 import { NotificationDropdown } from './notification-dropdown';
+import { useToast } from '@/hooks/use-toast';
+import { findUserByHandleAction } from '@/app/actions';
 
 export function DashboardHeader({ userRole }: { userRole?: 'student' | 'parent' | 'admin' }) {
   const auth = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
+  const [searchQuery, setSearchQuery] = useState('');
 
   const { user } = useUser();
   const firestore = useFirestore();
@@ -53,6 +58,23 @@ export function DashboardHeader({ userRole }: { userRole?: 'student' | 'parent' 
     }
   };
 
+  const handleSearch = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+
+    const result = await findUserByHandleAction(searchQuery.trim());
+    if (result.success) {
+        router.push(`/dashboard/profile/${searchQuery.trim()}`);
+        setSearchQuery('');
+    } else {
+        toast({
+            variant: 'destructive',
+            title: 'Search Failed',
+            description: result.error,
+        });
+    }
+  }
+
 
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6">
@@ -65,24 +87,26 @@ export function DashboardHeader({ userRole }: { userRole?: 'student' | 'parent' 
       <div className="flex w-full items-center justify-end gap-4">
         {userRole === 'student' && userProfile && (
              <div className="ml-auto flex items-center gap-6">
-                <Link href={`/dashboard/profile/${userProfile.handle}`} className="flex items-center gap-2 text-sm font-medium hover:text-primary">
+                <Link href={`/dashboard/profile/${userProfile.handle}?tab=following`} className="flex items-center gap-2 text-sm font-medium hover:text-primary">
                     <Users className="h-4 w-4" />
                     {isProfileLoading ? <Skeleton className="h-4 w-20" /> : <span><span className="font-bold">{userProfile?.following?.length || 0}</span> Following</span>}
                 </Link>
-                <Link href={`/dashboard/profile/${userProfile.handle}`} className="flex items-center gap-2 text-sm font-medium hover:text-primary">
+                <Link href={`/dashboard/profile/${userProfile.handle}?tab=followers`} className="flex items-center gap-2 text-sm font-medium hover:text-primary">
                     <Users className="h-4 w-4" />
                     {isProfileLoading ? <Skeleton className="h-4 w-20" /> : <span><span className="font-bold">{userProfile?.followers?.length || 0}</span> Followers</span>}
                 </Link>
             </div>
         )}
        
-        <form className="ml-auto flex-initial">
+        <form className="ml-auto flex-initial" onSubmit={handleSearch}>
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
-              placeholder="Search..."
+              placeholder="Search users..."
               className="pl-8 sm:w-[200px] lg:w-[300px]"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
         </form>

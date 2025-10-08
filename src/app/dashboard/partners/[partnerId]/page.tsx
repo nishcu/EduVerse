@@ -185,7 +185,7 @@ export default function PartnerProfilePage() {
                 </div>
             </div>
              <div className="flex justify-start mt-8">
-                <Button variant="outline" onClick={() => router.back()}>
+                <Button variant="outline" onClick={() => router.push('/dashboard/partners')}>
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back to All Partners
                 </Button>

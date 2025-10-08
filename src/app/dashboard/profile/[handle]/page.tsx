@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -19,7 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { collection, query, where, documentId } from "firebase/firestore";
 import Link from "next/link";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 const AchievementIcon = ({ icon }: { icon: string }) => {
     switch (icon) {
@@ -146,6 +145,8 @@ function UserList({ userIds }: { userIds: string[] }) {
 function StudentProfile({ userProfile, currentUser }: { userProfile: any, currentUser: any }) {
     const isOwnProfile = userProfile.id === currentUser?.uid;
     const isFollowing = currentUser?.following?.includes(userProfile.id);
+    const searchParams = useSearchParams();
+    const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'posts');
 
     const mockAchievements = [
         { id: '1', title: 'Word Ninja Master', description: 'Achieved a score of 10,000 in Word Ninja.', icon: 'Swords' },
@@ -178,21 +179,21 @@ function StudentProfile({ userProfile, currentUser }: { userProfile: any, curren
                                 </div>
                             </div>
                             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-                                <Link href={`/dashboard/profile/${userProfile.handle}#following`} className="flex items-center gap-1 hover:text-primary">
+                                <button onClick={() => setActiveTab('following')} className="flex items-center gap-1 hover:text-primary">
                                     <Users className="h-4 w-4" />
                                     <span className="font-semibold">{userProfile.following?.length || 0}</span> Following
-                                </Link>
-                                <Link href={`/dashboard/profile/${userProfile.handle}#followers`} className="flex items-center gap-1 hover:text-primary">
+                                </button>
+                                <button onClick={() => setActiveTab('followers')} className="flex items-center gap-1 hover:text-primary">
                                     <UserPlus className="h-4 w-4" />
                                     <span className="font-semibold">{userProfile.followers?.length || 0}</span> Followers
-                                </Link>
+                                </button>
                             </div>
                         </div>
                     </div>
                 </CardContent>
             </Card>
 
-            <Tabs defaultValue="posts">
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
                     <div className="space-y-8 lg:col-span-1">
                         <Card className="shadow-lg">
