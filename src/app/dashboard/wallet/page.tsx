@@ -18,27 +18,13 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ArrowUp, Coins, DollarSign, PlusCircle, TrendingUp, Wallet, Zap } from 'lucide-react';
+import { ArrowUp, Coins, PlusCircle, TrendingUp, Wallet, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, formatDistanceToNowStrict } from 'date-fns';
-import { useState } from 'react';
-
-const initialTransactions = [
-  {
-    id: 'txn_1',
-    description: 'high-quality video bonus',
-    amount: 2,
-    type: 'earn' as const,
-    date: new Date('2025-10-07T19:08:00Z'),
-  },
-  {
-    id: 'txn_2',
-    description: 'Welcome Bonus',
-    amount: 100,
-    type: 'earn' as const,
-    date: new Date('2025-10-07T19:06:00Z'),
-  },
-];
+import { useUser, useDoc, useCollection, useMemoFirebase, useFirestore } from '@/firebase';
+import { doc, collection, query, orderBy, writeBatch, serverTimestamp } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
 const opportunities = [
     {
@@ -56,21 +42,69 @@ const opportunities = [
 ]
 
 export default function WalletPage() {
-    const [transactions, setTransactions] = useState(initialTransactions);
+    const { user, isUserLoading } = useUser();
+    const firestore = useFirestore();
+    const { toast } = useToast();
 
-    const totalEarned = transactions.filter(t => t.type === 'earn').reduce((acc, t) => acc + t.amount, 0);
-    const totalSpent = transactions.filter(t => t.type === 'spend').reduce((acc, t) => acc + t.amount, 0);
-    const currentBalance = totalEarned - totalSpent;
+    const userDocRef = useMemoFirebase(() => {
+        if (!firestore || !user) return null;
+        return doc(firestore, 'users', user.uid);
+    }, [firestore, user]);
 
-    const addTransaction = (description: string, amount: number) => {
-        const newTransaction = {
-            id: `txn_${Date.now()}`,
-            description,
-            amount,
-            type: 'earn' as const,
-            date: new Date(),
-        };
-        setTransactions(prev => [newTransaction, ...prev]);
+    const transactionsQuery = useMemoFirebase(() => {
+        if (!firestore || !user) return null;
+        return query(collection(firestore, 'users', user.uid, 'transactions'), orderBy('timestamp', 'desc'));
+    }, [firestore, user]);
+
+    const { data: userData, isLoading: isUserDocLoading } = useDoc(userDocRef);
+    const { data: transactions, isLoading: areTransactionsLoading } = useCollection(transactionsQuery);
+
+    const isLoading = isUserLoading || isUserDocLoading;
+
+    const totalEarned = transactions?.filter(t => t.type === 'earn').reduce((acc, t) => acc + t.amount, 0) || 0;
+    const totalSpent = transactions?.filter(t => t.type === 'spend').reduce((acc, t) => acc + t.amount, 0) || 0;
+    const currentBalance = userData?.wallet || 0;
+
+    const simulateEarning = async (description: string, amount: number) => {
+        if (!firestore || !user || !userDocRef) return;
+
+        toast({
+            title: "Processing...",
+            description: `Adding ${amount} points for "${description}".`
+        });
+
+        try {
+            const batch = writeBatch(firestore);
+            const transactionRef = doc(collection(userDocRef, 'transactions'));
+            
+            batch.set(transactionRef, {
+                description: description,
+                amount: amount,
+                type: 'earn',
+                timestamp: serverTimestamp(),
+                userId: user.uid,
+            });
+
+            batch.update(userDocRef, {
+                wallet: (userData?.wallet || 0) + amount,
+                knowledgePoints: (userData?.knowledgePoints || 0) + amount,
+            });
+
+            await batch.commit();
+
+            toast({
+                title: "Points Earned!",
+                description: `You earned ${amount} coins for "${description}".`
+            });
+
+        } catch (error) {
+            console.error("Error simulating earning:", error);
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Could not add points. Please try again.'
+            })
+        }
     }
 
   return (
@@ -92,7 +126,7 @@ export default function WalletPage() {
             <ArrowUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalEarned}</div>
+            {isLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold">{totalEarned}</div>}
             <p className="text-xs text-muted-foreground">All points you&apos;ve ever earned.</p>
           </CardContent>
         </Card>
@@ -102,7 +136,7 @@ export default function WalletPage() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalSpent}</div>
+            {isLoading ? <Skeleton className="h-8 w-16" /> : <div className="text-2xl font-bold">{totalSpent}</div>}
             <p className="text-xs text-muted-foreground">All points you&apos;ve spent.</p>
           </CardContent>
         </Card>
@@ -112,7 +146,7 @@ export default function WalletPage() {
             <Coins className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-primary">{currentBalance}</div>
+             {isLoading ? <Skeleton className="h-8 w-20" /> : <div className="text-2xl font-bold text-primary">{currentBalance}</div>}
             <p className="text-xs text-muted-foreground">Your available knowledge points.</p>
           </CardContent>
         </Card>
@@ -141,14 +175,14 @@ export default function WalletPage() {
           <CardDescription>Click an action to add points to your wallet for demonstration.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => addTransaction('Completed a Quiz', 50)}>
+            <Button variant="secondary" onClick={() => simulateEarning('Completed a Quiz', 50)}>
                 <PlusCircle className="mr-2 h-4 w-4" />Complete a Quiz (+50)
             </Button>
-            <Button variant="secondary" onClick={() => addTransaction('Played a Game', 30)}>
+            <Button variant="secondary" onClick={() => simulateEarning('Played a Game', 30)}>
                 <PlusCircle className="mr-2 h-4 w-4" />Play a Game (+30)
             </Button>
-            <Button variant="secondary" onClick={() => addTransaction('Created a Post', 20)}>
-                <PlusCircle className="mr-2 h-4 w-4" />Create a Post (+20)
+            <Button variant="secondary" onClick={() => simulateEarning('Helped in Study Room', 15)}>
+                <PlusCircle className="mr-2 h-4 w-4" />Help in Study Room (+15)
             </Button>
         </CardContent>
       </Card>
@@ -171,7 +205,15 @@ export default function WalletPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {transactions.map((transaction) => (
+              {areTransactionsLoading && Array.from({length: 3}).map((_, i) => (
+                <TableRow key={i}>
+                    <TableCell><Skeleton className="h-6 w-16 rounded-full" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-48" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-12" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                </TableRow>
+              ))}
+              {transactions?.map((transaction) => (
                 <TableRow key={transaction.id}>
                     <TableCell>
                         <Badge
@@ -189,17 +231,24 @@ export default function WalletPage() {
                   <TableCell
                     className={cn(
                       'font-semibold',
-                      transaction.amount > 0
+                      transaction.type === 'earn'
                         ? 'text-green-600'
                         : 'text-red-600'
                     )}
                   >
-                    {transaction.amount > 0 ? '+' : ''}
+                    {transaction.type === 'earn' ? '+' : '-'}
                     {transaction.amount.toFixed(0)}
                   </TableCell>
-                  <TableCell>{format(transaction.date, "PP, p")}</TableCell>
+                  <TableCell>{transaction.timestamp ? format(transaction.timestamp.toDate(), "PP, p") : "Just now"}</TableCell>
                 </TableRow>
               ))}
+               {!areTransactionsLoading && transactions?.length === 0 && (
+                    <TableRow>
+                        <TableCell colSpan={4} className="text-center h-24 text-muted-foreground">
+                            No transactions yet. Start participating to earn points!
+                        </TableCell>
+                    </TableRow>
+                )}
             </TableBody>
           </Table>
         </CardContent>

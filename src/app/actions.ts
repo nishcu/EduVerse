@@ -2,7 +2,7 @@
 "use server";
 
 import { generateCreativeTasks, type GenerateCreativeTasksInput } from "@/ai/flows/generate-creative-tasks";
-import { collection, getDocs, query, where, limit, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, getDocs, query, where, limit, addDoc, serverTimestamp, runTransaction, doc } from "firebase/firestore";
 import { getSdks } from "@/firebase/server-sdk";
 import { getAuth } from "firebase-admin/auth";
 import { cookies } from "next/headers";
@@ -59,31 +59,59 @@ export async function createPostAction(input: CreatePostInput) {
         const decodedToken = await getAuth().verifyIdToken(idToken);
         const userId = decodedToken.uid;
         
-        // Fetch user profile to get author details
-        const userDoc = await firestore.collection('users').doc(userId).get();
-        if (!userDoc.exists) {
-            return { success: false, error: 'User profile not found.' };
-        }
-        const userData = userDoc.data();
+        const userRef = doc(firestore, 'users', userId);
+        const postsRef = collection(firestore, 'posts');
+        const transactionsRef = collection(userRef, 'transactions');
+        
+        const newPostRef = doc(postsRef); // Create a reference for the new post
+        const newTransactionRef = doc(transactionsRef); // Create a reference for the new transaction
 
-        const postData = {
-            ...input,
-            userId: userId,
-            authorName: userData?.name || 'Anonymous',
-            authorHandle: userData?.handle || 'anonymous',
-            authorAvatarUrl: userData?.avatarUrl || '',
-            createdAt: serverTimestamp(),
-            likes: 0,
-            comments: [],
-            reportCount: 0,
-        };
+        await runTransaction(firestore, async (transaction) => {
+            const userDoc = await transaction.get(userRef);
+            if (!userDoc.exists) {
+                throw new Error('User profile not found.');
+            }
+            const userData = userDoc.data();
 
-        const docRef = await addDoc(collection(firestore, 'posts'), postData);
+            const postData = {
+                ...input,
+                id: newPostRef.id,
+                userId: userId,
+                authorName: userData?.name || 'Anonymous',
+                authorHandle: userData?.handle || 'anonymous',
+                authorAvatarUrl: userData?.avatarUrl || '',
+                createdAt: serverTimestamp(),
+                likes: 0,
+                comments: [],
+                reportCount: 0,
+            };
+            
+            transaction.set(newPostRef, postData);
 
-        return { success: true, data: { id: docRef.id, ...postData } };
+            // Award points for creating a post
+            const pointsForPost = 20;
+            const newWalletBalance = (userData.wallet || 0) + pointsForPost;
+            const newKnowledgePoints = (userData.knowledgePoints || 0) + pointsForPost;
 
-    } catch (error) {
+            transaction.update(userRef, {
+                wallet: newWalletBalance,
+                knowledgePoints: newKnowledgePoints,
+            });
+            
+            // Create a record of the transaction
+            transaction.set(newTransactionRef, {
+                userId,
+                amount: pointsForPost,
+                type: 'earn',
+                description: 'Created a new post',
+                timestamp: serverTimestamp(),
+            });
+        });
+
+        return { success: true, data: { id: newPostRef.id } };
+
+    } catch (error: any) {
         console.error('Error creating post:', error);
-        return { success: false, error: 'An error occurred while creating the post.' };
+        return { success: false, error: error.message || 'An error occurred while creating the post.' };
     }
 }
