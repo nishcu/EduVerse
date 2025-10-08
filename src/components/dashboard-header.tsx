@@ -19,14 +19,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import { Logo } from './logo';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from './ui/skeleton';
 
 export function DashboardHeader({ userRole }: { userRole?: 'student' | 'parent' | 'admin' }) {
-  const avatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
   const auth = useAuth();
   const router = useRouter();
 
@@ -64,16 +62,16 @@ export function DashboardHeader({ userRole }: { userRole?: 'student' | 'parent' 
             <Logo />
         </div>
       <div className="flex w-full items-center justify-end gap-4">
-        {userRole === 'student' && (
+        {userRole === 'student' && userProfile && (
              <div className="ml-auto flex items-center gap-6">
-                <div className="flex items-center gap-2 text-sm font-medium">
+                <Link href={`/dashboard/profile/${userProfile.handle}`} className="flex items-center gap-2 text-sm font-medium hover:text-primary">
                     <Users className="h-4 w-4" />
                     {isProfileLoading ? <Skeleton className="h-4 w-20" /> : <span><span className="font-bold">{userProfile?.following?.length || 0}</span> Following</span>}
-                </div>
-                <div className="flex items-center gap-2 text-sm font-medium">
+                </Link>
+                <Link href={`/dashboard/profile/${userProfile.handle}`} className="flex items-center gap-2 text-sm font-medium hover:text-primary">
                     <Users className="h-4 w-4" />
                     {isProfileLoading ? <Skeleton className="h-4 w-20" /> : <span><span className="font-bold">{userProfile?.followers?.length || 0}</span> Followers</span>}
-                </div>
+                </Link>
             </div>
         )}
        
@@ -95,7 +93,7 @@ export function DashboardHeader({ userRole }: { userRole?: 'student' | 'parent' 
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="rounded-full">
               <Avatar className="h-9 w-9">
-                <Image src={userProfile?.avatarUrl || avatar?.imageUrl || ''} alt="User avatar" width={36} height={36} data-ai-hint={avatar?.imageHint} />
+                {userProfile?.avatarUrl && <Image src={userProfile.avatarUrl} alt="User avatar" width={36} height={36} />}
                 <AvatarFallback>{userProfile?.name?.charAt(0) || 'U'}</AvatarFallback>
               </Avatar>
               <span className="sr-only">Toggle user menu</span>
@@ -104,7 +102,7 @@ export function DashboardHeader({ userRole }: { userRole?: 'student' | 'parent' 
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>My Account</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild><Link href="/dashboard/profile">Profile</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild><Link href={`/dashboard/profile/${userProfile?.handle}`}>Profile</Link></DropdownMenuItem>
              {userRole === 'parent' && <DropdownMenuItem asChild><Link href="/dashboard/parental-controls">Parental Controls</Link></DropdownMenuItem>}
             <DropdownMenuItem>Support</DropdownMenuItem>
             <DropdownMenuSeparator />

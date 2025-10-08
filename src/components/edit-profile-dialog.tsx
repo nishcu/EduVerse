@@ -12,7 +12,6 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Edit, Save } from 'lucide-react';
 import { Textarea } from './ui/textarea';
 import { useUser } from '@/firebase';
@@ -45,6 +44,7 @@ const studentProfileSchema = z.object({
   name: z.string().min(1, "Name is required"),
   handle: z.string().min(3, "Username must be at least 3 characters"),
   bio: z.string().optional(),
+  avatarUrl: z.string().url("Please enter a valid URL.").optional().or(z.literal('')),
   school: z.string().optional(),
   grade: z.string().optional(),
   syllabus: z.string().optional(),
@@ -56,6 +56,7 @@ const parentProfileSchema = z.object({
   name: z.string().min(1, "Name is required"),
   handle: z.string().min(3, "Username must be at least 3 characters"),
   bio: z.string().optional(),
+  avatarUrl: z.string().url("Please enter a valid URL.").optional().or(z.literal('')),
 });
 
 const getProfileSchema = (role: 'student' | 'parent') => {
@@ -75,6 +76,7 @@ export function EditProfileDialog({ user }: { user: UserProfile }) {
       name: user.name || '',
       handle: user.handle || '',
       bio: user.bio || '',
+      avatarUrl: user.avatarUrl || '',
       // Student specific fields
       school: user.school || '',
       grade: user.grade || '',
@@ -102,6 +104,7 @@ export function EditProfileDialog({ user }: { user: UserProfile }) {
         name: values.name,
         handle: values.handle,
         bio: values.bio,
+        avatarUrl: values.avatarUrl,
         ...(user.role === 'student' && {
             school: values.school,
             grade: values.grade,
@@ -170,6 +173,17 @@ export function EditProfileDialog({ user }: { user: UserProfile }) {
                 <FormItem>
                   <FormLabel>Bio</FormLabel>
                   <FormControl><Textarea placeholder="Tell everyone a little about yourself" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="avatarUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Avatar URL</FormLabel>
+                  <FormControl><Input placeholder="https://your-image-url.com/photo.jpg" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}

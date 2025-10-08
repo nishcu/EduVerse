@@ -1,22 +1,24 @@
 
 'use client';
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserPosts } from "@/components/user-posts";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { CheckCircle, Edit, GraduationCap, Languages, Mail, MapPin, School, ShieldAlert, ShieldCheck, Sprout, UserPlus, Users, Swords, FlaskConical, HeartHandshake, Award, UserMinus, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { EditProfileDialog } from "@/components/edit-profile-dialog";
-import { useUser } from "@/firebase";
+import { useUser, useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChildView } from "@/components/child-view";
 import { AddChildDialog } from "@/components/add-child-dialog";
 import { findUserByHandleAction, toggleFollowAction } from "@/app/actions";
-import { useEffect, useState, useOptimistic } from "react";
+import { useEffect, useState, useOptimistic, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { collection, query, where, documentId } from "firebase/firestore";
+import Link from "next/link";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const AchievementIcon = ({ icon }: { icon: string }) => {
     switch (icon) {
@@ -99,10 +101,48 @@ function FollowButton({ isFollowing, targetUserId }: { isFollowing: boolean, tar
     )
 }
 
+function UserList({ userIds }: { userIds: string[] }) {
+    const firestore = useFirestore();
+    const usersQuery = useMemoFirebase(() => {
+        if (!firestore || userIds.length === 0) return null;
+        return query(collection(firestore, "users"), where(documentId(), "in", userIds));
+    }, [firestore, userIds]);
+
+    const { data: users, isLoading } = useCollection(usersQuery);
+
+    if (isLoading) {
+        return <div className="p-4"><Loader2 className="animate-spin" /></div>
+    }
+
+    if (!users || users.length === 0) {
+        return <p className="text-muted-foreground p-4 text-center">No users to display.</p>
+    }
+
+    return (
+        <div className="space-y-2">
+            {users.map(user => (
+                <div key={user.id} className="flex items-center justify-between p-2 rounded-md hover:bg-secondary">
+                    <div className="flex items-center gap-3">
+                        <Avatar>
+                            <AvatarImage src={user.avatarUrl} alt={user.name} />
+                            <AvatarFallback>{user.name?.charAt(0) || 'U'}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <p className="font-semibold">{user.name}</p>
+                            <p className="text-sm text-muted-foreground">@{user.handle}</p>
+                        </div>
+                    </div>
+                     <Button asChild variant="outline" size="sm">
+                        <Link href={`/dashboard/profile/${user.handle}`}>View Profile</Link>
+                    </Button>
+                </div>
+            ))}
+        </div>
+    )
+}
+
 
 function StudentProfile({ userProfile, currentUser }: { userProfile: any, currentUser: any }) {
-    const avatar = PlaceHolderImages.find(p => p.id === userProfile?.avatarId || 'user-avatar');
-    
     const isOwnProfile = userProfile.id === currentUser?.uid;
     const isFollowing = currentUser?.following?.includes(userProfile.id);
 
@@ -119,7 +159,7 @@ function StudentProfile({ userProfile, currentUser }: { userProfile: any, curren
                 <CardContent className="p-4 sm:p-6">
                     <div className="flex flex-col sm:flex-row sm:items-end -mt-20 sm:-mt-16 gap-4">
                         <Avatar className="h-32 w-32 border-4 border-background bg-background shrink-0">
-                            {avatar && <Image src={userProfile.avatarUrl || avatar.imageUrl} alt={userProfile.name} width={128} height={128} data-ai-hint={avatar.imageHint} />}
+                            {userProfile.avatarUrl && <Image src={userProfile.avatarUrl} alt={userProfile.name} width={128} height={128} />}
                             <AvatarFallback>{userProfile.name?.charAt(0) || 'U'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 pb-2">
@@ -137,103 +177,120 @@ function StudentProfile({ userProfile, currentUser }: { userProfile: any, curren
                                 </div>
                             </div>
                             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-                                <div className="flex items-center gap-1">
+                                <Link href={`/dashboard/profile/${userProfile.handle}#following`} className="flex items-center gap-1 hover:text-primary">
                                     <Users className="h-4 w-4" />
                                     <span className="font-semibold">{userProfile.following?.length || 0}</span> Following
-                                </div>
-                                <div className="flex items-center gap-1">
+                                </Link>
+                                <Link href={`/dashboard/profile/${userProfile.handle}#followers`} className="flex items-center gap-1 hover:text-primary">
                                     <UserPlus className="h-4 w-4" />
                                     <span className="font-semibold">{userProfile.followers?.length || 0}</span> Followers
-                                </div>
+                                </Link>
                             </div>
                         </div>
                     </div>
                 </CardContent>
             </Card>
 
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                <div className="space-y-8 lg:col-span-1">
-                    <Card className="shadow-lg">
-                        <CardHeader><CardTitle className="font-headline">About {userProfile.name}</CardTitle></CardHeader>
-                        <CardContent className="space-y-4">
-                            <p className="text-sm">{userProfile.bio || "This user hasn't written a bio yet."}</p>
-                            <div className="space-y-3 text-sm text-foreground">
-                                {userProfile.syllabus && (
-                                    <div className="flex items-start gap-2">
-                                        <GraduationCap className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                                        <span>Syllabus/Stream: <Badge variant="secondary">{userProfile.syllabus}</Badge></span>
-                                    </div>
-                                )}
-                                {(userProfile.school || userProfile.grade) && (
-                                    <div className="flex items-start gap-2">
-                                        <School className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                                        <span>{userProfile.school}{userProfile.school && userProfile.grade && ", "}{userProfile.grade ? `Class ${userProfile.grade}`: ''}</span>
-                                    </div>
-                                )}
-                                {userProfile.location && (
-                                    <div className="flex items-start gap-2">
-                                        <MapPin className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                                        <span>Area: {userProfile.location}</span>
-                                    </div>
-                                )}
-                                {userProfile.medium?.length > 0 && (
-                                    <div className="flex items-start gap-2">
-                                        <Languages className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                                        <span>Medium: {userProfile.medium.map(lang => <Badge key={lang} className="mx-1">{lang}</Badge>)}</span>
-                                    </div>
-                                )}
-                                <div className="flex items-start gap-2">
-                                    {userProfile.isParentalVerified ? <ShieldCheck className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" /> : <ShieldAlert className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />}
-                                    <div>
-                                        <span>Parental Control: {userProfile.isParentalVerified ? 'Verified' : 'Not Verified'}</span>
-                                        {userProfile.parentEmail && (
-                                            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                                <Mail className="h-3 w-3" />
-                                                <span>{userProfile.parentEmail}</span>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                            {userProfile.interests?.length > 0 && (
-                                <div>
-                                    <h4 className="font-semibold flex items-center gap-2 mb-2"><Sprout className="h-5 w-5 text-primary" /> Sports & Interests</h4>
-                                    <div className="flex flex-wrap gap-2">
-                                        {userProfile.interests.map(interest => <Badge variant="outline" key={interest}>{interest}</Badge>)}
-                                    </div>
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
-
-                    <Card className="shadow-lg">
-                        <CardHeader><CardTitle className="font-headline">Achievements</CardTitle></CardHeader>
-                        <CardContent>
-                            <div className="grid grid-cols-3 gap-4 text-center">
-                                {mockAchievements.map((achievement) => (
-                                    <div key={achievement.id} className="flex flex-col items-center gap-2">
-                                        <div className="relative">
-                                            <AchievementIcon icon={achievement.icon} />
-                                            <div className="absolute -bottom-1 -right-1 bg-background rounded-full p-0.5">
-                                                <CheckCircle className="h-4 w-4 text-green-500" />
-                                            </div>
+            <Tabs defaultValue="posts">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                    <div className="space-y-8 lg:col-span-1">
+                        <Card className="shadow-lg">
+                            <CardHeader><CardTitle className="font-headline">About {userProfile.name}</CardTitle></CardHeader>
+                            <CardContent className="space-y-4">
+                                <p className="text-sm">{userProfile.bio || "This user hasn't written a bio yet."}</p>
+                                <div className="space-y-3 text-sm text-foreground">
+                                    {userProfile.syllabus && (
+                                        <div className="flex items-start gap-2">
+                                            <GraduationCap className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                                            <span>Syllabus/Stream: <Badge variant="secondary">{userProfile.syllabus}</Badge></span>
                                         </div>
-                                        <p className="text-xs font-semibold leading-tight">{achievement.title}</p>
+                                    )}
+                                    {(userProfile.school || userProfile.grade) && (
+                                        <div className="flex items-start gap-2">
+                                            <School className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                                            <span>{userProfile.school}{userProfile.school && userProfile.grade && ", "}{userProfile.grade ? `Class ${userProfile.grade}`: ''}</span>
+                                        </div>
+                                    )}
+                                    {userProfile.location && (
+                                        <div className="flex items-start gap-2">
+                                            <MapPin className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                                            <span>Area: {userProfile.location}</span>
+                                        </div>
+                                    )}
+                                    {userProfile.medium?.length > 0 && (
+                                        <div className="flex items-start gap-2">
+                                            <Languages className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                                            <span>Medium: {userProfile.medium.map((lang: string) => <Badge key={lang} className="mx-1">{lang}</Badge>)}</span>
+                                        </div>
+                                    )}
+                                    <div className="flex items-start gap-2">
+                                        {userProfile.isParentalVerified ? <ShieldCheck className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" /> : <ShieldAlert className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />}
+                                        <div>
+                                            <span>Parental Control: {userProfile.isParentalVerified ? 'Verified' : 'Not Verified'}</span>
+                                            {userProfile.parentEmail && (
+                                                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                                    <Mail className="h-3 w-3" />
+                                                    <span>{userProfile.parentEmail}</span>
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
+                                </div>
+                                {userProfile.interests?.length > 0 && (
+                                    <div>
+                                        <h4 className="font-semibold flex items-center gap-2 mb-2"><Sprout className="h-5 w-5 text-primary" /> Sports & Interests</h4>
+                                        <div className="flex flex-wrap gap-2">
+                                            {userProfile.interests.map((interest: string) => <Badge variant="outline" key={interest}>{interest}</Badge>)}
+                                        </div>
+                                    </div>
+                                )}
+                            </CardContent>
+                        </Card>
 
-                <div className="space-y-8 lg:col-span-2"><UserPosts /></div>
-            </div>
+                        <Card className="shadow-lg">
+                            <CardHeader><CardTitle className="font-headline">Achievements</CardTitle></CardHeader>
+                            <CardContent>
+                                <div className="grid grid-cols-3 gap-4 text-center">
+                                    {mockAchievements.map((achievement) => (
+                                        <div key={achievement.id} className="flex flex-col items-center gap-2">
+                                            <div className="relative">
+                                                <AchievementIcon icon={achievement.icon} />
+                                                <div className="absolute -bottom-1 -right-1 bg-background rounded-full p-0.5">
+                                                    <CheckCircle className="h-4 w-4 text-green-500" />
+                                                </div>
+                                            </div>
+                                            <p className="text-xs font-semibold leading-tight">{achievement.title}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+
+                    <div className="lg:col-span-2">
+                        <TabsList className="grid w-full grid-cols-3">
+                            <TabsTrigger value="posts">Posts</TabsTrigger>
+                            <TabsTrigger value="followers">Followers</TabsTrigger>
+                            <TabsTrigger value="following">Following</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="posts" className="mt-6">
+                            <UserPosts />
+                        </TabsContent>
+                        <TabsContent value="followers" className="mt-6">
+                            <Card><CardContent className="p-2"><UserList userIds={userProfile.followers || []} /></CardContent></Card>
+                        </TabsContent>
+                        <TabsContent value="following" className="mt-6">
+                             <Card><CardContent className="p-2"><UserList userIds={userProfile.following || []} /></CardContent></Card>
+                        </TabsContent>
+                    </div>
+                </div>
+            </Tabs>
         </div>
     );
 }
 
 function ParentProfile({ userProfile }: { userProfile: any }) {
-    const avatar = PlaceHolderImages.find(p => p.id === userProfile?.avatarId || 'user-avatar');
+    const avatar = userProfile.avatarUrl ? { imageUrl: userProfile.avatarUrl, imageHint: 'user avatar' } : { imageUrl: 'https://picsum.photos/seed/parent/128/128', imageHint: 'parent avatar' };
     // MOCK: This would come from a query in a real app
     const [children, setChildren] = useState([
         { id: "child-1", name: "Alex", grade: "8", school: "Spring Hills Middle", avatarId: "user-avatar"},
@@ -251,7 +308,7 @@ function ParentProfile({ userProfile }: { userProfile: any }) {
                 <CardContent className="p-4 sm:p-6">
                     <div className="flex flex-col sm:flex-row sm:items-end -mt-20 sm:-mt-16 gap-4">
                         <Avatar className="h-32 w-32 border-4 border-background bg-background shrink-0">
-                            {avatar && <Image src={userProfile.avatarUrl || avatar.imageUrl} alt={userProfile.name} width={128} height={128} data-ai-hint={avatar.imageHint} />}
+                            {avatar && <Image src={avatar.imageUrl} alt={userProfile.name} width={128} height={128} data-ai-hint={avatar.imageHint} />}
                             <AvatarFallback>{userProfile.name?.charAt(0) || 'P'}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 pb-2">
@@ -350,5 +407,3 @@ export default function ProfilePage({ params }: { params: { handle: string }}) {
     
     return <StudentProfile userProfile={profileData} currentUser={authUser} />;
 }
-
-    
