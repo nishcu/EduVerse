@@ -23,6 +23,7 @@ import {
   Users,
   Wallet,
   DollarSign,
+  CreditCard,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -77,6 +78,7 @@ const studentMenuItems = [
         { href: '/dashboard/shop', label: 'Shop', icon: ShoppingCart },
         { href: '/dashboard/tutors', label: 'Tutors', icon: School },
         { href: '/dashboard/partners', label: 'Partners', icon: Handshake },
+        { href: '/dashboard/billing', label: 'Billing', icon: CreditCard },
       ],
     },
   ];
@@ -170,7 +172,9 @@ export function DashboardSidebar({ userRole, isLoading }: { userRole?: 'student'
                 <CardContent className="p-4 text-center">
                     <p className="text-sm font-semibold mb-2">Upgrade to Pro</p>
                     <p className="text-xs text-muted-foreground mb-4">Unlock all features and get unlimited access.</p>
-                    <Button size="sm" className="w-full">Upgrade</Button>
+                    <Button size="sm" className="w-full" asChild>
+                        <Link href="/dashboard/billing">Upgrade</Link>
+                    </Button>
                 </CardContent>
             </Card>
         )}

@@ -25,6 +25,7 @@ import { useUser, useDoc, useCollection, useMemoFirebase, useFirestore } from '@
 import { doc, collection, query, orderBy, writeBatch, serverTimestamp } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 const opportunities = [
     {
@@ -109,14 +110,22 @@ export default function WalletPage() {
 
   return (
     <div className="space-y-8">
-       <div className="flex items-center gap-4">
-        <Wallet className="h-10 w-10 text-primary" />
-        <div>
-          <h1 className="font-headline text-4xl font-bold">My Wallet</h1>
-          <p className="text-muted-foreground">
-            Track your points and transaction history.
-          </p>
+       <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+            <Wallet className="h-10 w-10 text-primary" />
+            <div>
+            <h1 className="font-headline text-4xl font-bold">My Wallet</h1>
+            <p className="text-muted-foreground">
+                Track your points and transaction history.
+            </p>
+            </div>
         </div>
+        <Button asChild>
+            <Link href="/dashboard/billing">
+                <Coins className="mr-2 h-4 w-4" />
+                Buy More Coins
+            </Link>
+        </Button>
       </div>
 
        <div className="grid gap-4 md:grid-cols-3">
