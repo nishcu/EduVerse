@@ -1,41 +1,13 @@
 
+'use client';
+
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Handshake, Zap } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-
-const partners = [
-    {
-        id: "partner-khan",
-        name: "Khan Academy",
-        description: "Providing world-class educational resources and video tutorials across all subjects.",
-        logoId: "partner-logo-khan",
-        link: "#",
-    },
-    {
-        id: "partner-natgeo",
-        name: "National Geographic",
-        description: "Inspiring the next generation of explorers with stunning content about our world.",
-        logoId: "partner-logo-natgeo",
-        link: "#",
-    },
-    {
-        id: "partner-nasa",
-        name: "NASA",
-        description: "Fueling curiosity with exclusive content and challenges from the final frontier.",
-        logoId: "partner-logo-nasa",
-        link: "#",
-    },
-    {
-        id: "partner-codeorg",
-        name: "Code.org",
-        description: "Expanding access to computer science in schools and empowering young coders.",
-        logoId: "partner-logo-codeorg",
-        link: "#",
-    }
-]
-
+import { mockPartners } from "@/lib/partners-data";
 
 export default function PartnersPage() {
     return (
@@ -54,7 +26,7 @@ export default function PartnersPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {partners.map(partner => {
+        {mockPartners.map(partner => {
             const logo = PlaceHolderImages.find(p => p.id === partner.logoId);
             return (
                 <Card key={partner.id} className="shadow-lg transition-all hover:shadow-xl hover:-translate-y-1">
@@ -72,12 +44,12 @@ export default function PartnersPage() {
                         )}
                         <div className="flex-1">
                             <CardTitle className="font-headline text-2xl">{partner.name}</CardTitle>
-                            <CardDescription>{partner.description}</CardDescription>
+                            <CardDescription>{partner.tagline}</CardDescription>
                         </div>
                     </CardHeader>
                     <CardFooter>
                         <Button variant="outline" asChild>
-                            <a href={partner.link} target="_blank" rel="noopener noreferrer">Learn More</a>
+                            <Link href={`/dashboard/partners/${partner.id}`}>Learn More</Link>
                         </Button>
                     </CardFooter>
                 </Card>

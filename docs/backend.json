@@ -544,6 +544,30 @@
         "completedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "userId", "courseId"]
+    },
+    "Partner": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Partner",
+      "type": "object",
+      "description": "Represents a partner organization.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the partner." },
+        "name": { "type": "string", "description": "Name of the partner organization." },
+        "logoUrl": { "type": "string", "description": "URL of the partner's logo.", "format": "uri" },
+        "tagline": { "type": "string", "description": "A short, catchy tagline for the partner." },
+        "description": { "type": "string", "description": "A detailed description of the partner organization." },
+        "website": { "type": "string", "description": "The partner's official website.", "format": "uri" },
+        "contactEmail": { "type": "string", "description": "Public contact email for the partner.", "format": "email" },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "courses": { "type": "number" },
+            "studentsTaught": { "type": "number" },
+            "tutors": { "type": "number" }
+          }
+        }
+      },
+      "required": ["id", "name", "description"]
     }
   },
   "auth": {
@@ -744,6 +768,14 @@
           "entityName": "Enrollment",
           "schema": { "$ref": "#/backend/entities/Enrollment" },
           "description": "Stores user enrollments and progress. Path-based ownership."
+        }
+      },
+      {
+        "path": "/partners/{partnerId}",
+        "definition": {
+          "entityName": "Partner",
+          "schema": { "$ref": "#/backend/entities/Partner" },
+          "description": "Stores public information for partner organizations."
         }
       }
     ],
