@@ -11,7 +11,7 @@ import { cookies } from "next/headers";
 initializeFirebaseAdmin();
 
 async function getUserIdFromSession() {
-    const sessionCookie = cookies().get('session')?.value;
+    const sessionCookie = (await cookies()).get('session')?.value;
     if (!sessionCookie) return null;
     try {
         const decodedIdToken = await getAuth().verifySessionCookie(sessionCookie, true);
@@ -78,6 +78,7 @@ export async function generateTaskAction(input: GenerateCreativeTasksInput) {
 }
 
 export async function findUserByHandleAction(handle: string) {
+    if (!handle) return { success: false, error: "A handle must be provided."};
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const usersRef = collection(firestore, 'users');
@@ -128,7 +129,8 @@ export async function createPostAction(input: CreatePostInput) {
 
             const economySettingsDoc = await transaction.get(economySettingsRef);
             const economySettings = economySettingsDoc.data() || {};
-            const pointsForPost = economySettings.pointsForVideoPost || 10;
+            // Correctly use pointsForVideoPost
+            const pointsForPost = input.type === 'video' ? (economySettings.pointsForVideoPost || 0) : 0;
 
             const newPostRef = doc(postsRef);
             const postData = {
@@ -161,7 +163,7 @@ export async function createPostAction(input: CreatePostInput) {
                     userId,
                     amount: pointsForPost,
                     type: 'earn',
-                    description: 'Created a new post',
+                    description: `Created a ${input.type} post`,
                     timestamp: serverTimestamp(),
                 });
             }
@@ -512,27 +514,29 @@ export async function awardDailySessionPointsAction() {
 
             const economySettingsDoc = await transaction.get(economySettingsRef);
             const economySettings = economySettingsDoc.data() || {};
-            const pointsForDailySession = economySettings.rewardForGameWin || 50;
+            const pointsForDailySession = economySettings.rewardForGameWin || 0; // Use correct field
             pointsAwarded = pointsForDailySession;
 
-            const userData = userDoc.data();
-            const newWalletBalance = (userData.wallet || 0) + pointsForDailySession;
-            const newKnowledgePoints = (userData.knowledgePoints || 0) + pointsForDailySession;
+            if (pointsAwarded > 0) {
+                const userData = userDoc.data();
+                const newWalletBalance = (userData.wallet || 0) + pointsForDailySession;
+                const newKnowledgePoints = (userData.knowledgePoints || 0) + pointsForDailySession;
 
-            transaction.update(userRef, {
-                wallet: newWalletBalance,
-                knowledgePoints: newKnowledgePoints,
-            });
+                transaction.update(userRef, {
+                    wallet: newWalletBalance,
+                    knowledgePoints: newKnowledgePoints,
+                });
 
-            const newTransactionRef = doc(collection(userRef, 'transactions'));
-            transaction.set(newTransactionRef, {
-                id: newTransactionRef.id,
-                userId,
-                amount: pointsForDailySession,
-                type: 'earn',
-                description: 'Daily Session Bonus',
-                timestamp: serverTimestamp(),
-            });
+                const newTransactionRef = doc(collection(userRef, 'transactions'));
+                transaction.set(newTransactionRef, {
+                    id: newTransactionRef.id,
+                    userId,
+                    amount: pointsForDailySession,
+                    type: 'earn',
+                    description: 'Daily Session Bonus',
+                    timestamp: serverTimestamp(),
+                });
+            }
         });
 
         return { success: true, pointsAwarded };
@@ -630,8 +634,7 @@ export async function deleteContestAction(contestId: string) {
 
 // Student Subscription Plans
 export async function getSubscriptionPlansAction() {
-    const adminId = await getUserIdFromSession();
-    if (!adminId) return { success: false, error: 'Unauthorized access.' };
+    // This action can be public for students to see plans
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const snapshot = await getDocs(collection(firestore, 'app-settings', 'subscriptionPlans'));
@@ -711,8 +714,7 @@ export async function deletePartnerSubscriptionPlanAction(planId: string) {
 
 // Coin Bundles
 export async function getCoinBundlesAction() {
-    const adminId = await getUserIdFromSession();
-    if (!adminId) return { success: false, error: 'Unauthorized access.' };
+    // This action can be public for students to see bundles
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         const snapshot = await getDocs(collection(firestore, 'app-settings', 'coinBundles'));

@@ -7,133 +7,31 @@
       "type": "object",
       "description": "Represents a user in the EduVerse Architect application.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the user entity."
-        },
-        "email": {
-          "type": "string",
-          "description": "Email address of the user.",
-          "format": "email"
-        },
-        "name": {
-          "type": "string",
-          "description": "Full name or display name of the user."
-        },
-        "handle": {
-          "type": "string",
-          "description": "The user's unique username or handle."
-        },
-        "bio": {
-          "type": "string",
-          "description": "A short biography or description about the user."
-        },
-        "role": {
-          "type": "string",
-          "description": "The user's role on the platform.",
-          "enum": [
-            "student",
-            "tutor",
-            "parent",
-            "admin"
-          ]
-        },
-        "willingToTutor": {
-          "type": "boolean",
-          "description": "Indicates if the user is available for tutoring."
-        },
-        "medium": {
-          "type": "array",
-          "description": "Languages the user is proficient in.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "avatarUrl": {
-          "type": "string",
-          "description": "URL of the user's avatar image.",
-          "format": "uri"
-        },
-        "age": {
-          "type": "number",
-          "description": "Age of the user."
-        },
-        "gender": {
-          "type": "string",
-          "description": "Gender of the user."
-        },
-        "location": {
-          "type": "string",
-          "description": "Location of the user."
-        },
-        "school": {
-          "type": "string",
-          "description": "School the user attends."
-        },
-        "grade": {
-          "type": "string",
-          "description": "Grade level or class of the user."
-        },
-        "parentEmail": {
-          "type": "string",
-          "description": "Email address of the user's parent, for parental verification.",
-          "format": "email"
-        },
-        "isParentalVerified": {
-          "type": "boolean",
-          "description": "Indicates whether the user's account has been verified by a parent."
-        },
-        "knowledgePoints": {
-          "type": "number",
-          "description": "Number of knowledge points the user has accumulated."
-        },
-        "wallet": {
-          "type": "number",
-          "description": "Amount of virtual currency in the user's wallet."
-        },
-        "subscription": {
-          "type": "string",
-          "description": "The user's subscription level.",
-          "enum": [
-            "free",
-            "premium"
-          ]
-        },
-        "achievements": {
-          "type": "array",
-          "description": "A list of achievements unlocked by the user.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "subjects": {
-          "type": "array",
-          "description": "Subjects of interest for the user.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "syllabus": {
-          "type": "string",
-          "description": "The educational syllabus or stream the user follows (e.g., CBSE)."
-        },
-        "interests": {
-          "type": "array",
-          "description": "A list of the user's sports and other interests.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "followers": {
-          "type": "array",
-          "description": "An array of user IDs who are following this user.",
-          "items": { "type": "string" }
-        },
-        "following": {
-          "type": "array",
-          "description": "An array of user IDs this user is following.",
-          "items": { "type": "string" }
-        },
+        "id": { "type": "string", "description": "Unique identifier for the user entity." },
+        "email": { "type": "string", "description": "Email address of the user.", "format": "email" },
+        "name": { "type": "string", "description": "Full name or display name of the user." },
+        "handle": { "type": "string", "description": "The user's unique username or handle." },
+        "bio": { "type": "string", "description": "A short biography or description about the user." },
+        "role": { "type": "string", "description": "The user's role on the platform.", "enum": ["student", "tutor", "parent", "admin"] },
+        "willingToTutor": { "type": "boolean", "description": "Indicates if the user is available for tutoring." },
+        "medium": { "type": "array", "description": "Languages the user is proficient in.", "items": { "type": "string" } },
+        "avatarUrl": { "type": "string", "description": "URL of the user's avatar image.", "format": "uri" },
+        "age": { "type": "number", "description": "Age of the user." },
+        "gender": { "type": "string", "description": "Gender of the user." },
+        "location": { "type": "string", "description": "Location of the user." },
+        "school": { "type": "string", "description": "School the user attends." },
+        "grade": { "type": "string", "description": "Grade level or class of the user." },
+        "parentEmail": { "type": "string", "description": "Email address of the user's parent, for parental verification.", "format": "email" },
+        "isParentalVerified": { "type": "boolean", "description": "Indicates whether the user's account has been verified by a parent." },
+        "knowledgePoints": { "type": "number", "description": "Number of knowledge points the user has accumulated." },
+        "wallet": { "type": "number", "description": "Amount of virtual currency in the user's wallet." },
+        "subscription": { "type": "string", "description": "The user's subscription level.", "enum": ["free", "premium"] },
+        "achievements": { "type": "array", "description": "A list of achievements unlocked by the user.", "items": { "type": "string" } },
+        "subjects": { "type": "array", "description": "Subjects of interest for the user.", "items": { "type": "string" } },
+        "syllabus": { "type": "string", "description": "The educational syllabus or stream the user follows (e.g., CBSE)." },
+        "interests": { "type": "array", "description": "A list of the user's sports and other interests.", "items": { "type": "string" } },
+        "followers": { "type": "array", "description": "An array of user IDs who are following this user.", "items": { "type": "string" } },
+        "following": { "type": "array", "description": "An array of user IDs this user is following.", "items": { "type": "string" } },
         "parentalControls": {
             "type": "object",
             "description": "Settings for parental controls, applied to a child's account.",
@@ -166,11 +64,7 @@
             "enum": ["not_submitted", "pending", "verified", "rejected"]
         }
       },
-      "required": [
-        "id",
-        "email",
-        "handle"
-      ]
+      "required": ["id", "email", "handle"]
     },
     "Transaction": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -178,35 +72,13 @@
       "type": "object",
       "description": "Represents a wallet transaction.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the transaction."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N Transaction)"
-        },
-        "amount": {
-          "type": "number",
-          "description": "Amount of the transaction."
-        },
-        "type": {
-          "type": "string",
-          "description": "Type of transaction (e.g., 'earn', 'spend')."
-        },
-        "timestamp": {
-          "type": "string",
-          "description": "Timestamp of the transaction.",
-          "format": "date-time"
-        }
+        "id": { "type": "string", "description": "Unique identifier for the transaction." },
+        "userId": { "type": "string", "description": "Reference to User. (Relationship: User 1:N Transaction)" },
+        "amount": { "type": "number", "description": "Amount of the transaction." },
+        "type": { "type": "string", "description": "Type of transaction (e.g., 'earn', 'spend')." },
+        "timestamp": { "type": "string", "description": "Timestamp of the transaction.", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "userId",
-        "amount",
-        "type",
-        "timestamp"
-      ]
+      "required": ["id", "userId", "amount", "type", "timestamp"]
     },
     "Post": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -214,74 +86,21 @@
       "type": "object",
       "description": "Represents a user-generated post.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the post."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N Post)"
-        },
-        "authorName": {
-            "type": "string",
-            "description": "The name of the user who created the post."
-        },
-        "authorHandle": {
-            "type": "string",
-            "description": "The handle of the user who created the post."
-        },
-        "authorAvatarUrl": {
-            "type": "string",
-            "description": "The avatar URL of the user who created the post.",
-            "format": "uri"
-        },
-        "content": {
-          "type": "string",
-          "description": "Content of the post."
-        },
-        "mediaUrl": {
-          "type": "string",
-          "description": "URL of the media attached to the post.",
-          "format": "uri"
-        },
-        "type": {
-          "type": "string",
-          "description": "Type of the post (e.g., 'text', 'video', 'question')."
-        },
-        "subject": {
-            "type": "string",
-            "description": "The subject category of the post."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp of when the post was created.",
-          "format": "date-time"
-        },
-        "likes": {
-          "type": "number",
-          "description": "Number of likes the post has received."
-        },
-        "comments": {
-          "type": "array",
-          "description": "References to Comments. (Relationship: Post 1:N Comment)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "reportCount": {
-          "type": "number",
-          "description": "Number of times the post has been reported for abuse."
-        }
+        "id": { "type": "string", "description": "Unique identifier for the post." },
+        "userId": { "type": "string", "description": "Reference to User. (Relationship: User 1:N Post)" },
+        "authorName": { "type": "string", "description": "The name of the user who created the post." },
+        "authorHandle": { "type": "string", "description": "The handle of the user who created the post." },
+        "authorAvatarUrl": { "type": "string", "description": "The avatar URL of the user who created the post.", "format": "uri" },
+        "content": { "type": "string", "description": "Content of the post." },
+        "mediaUrl": { "type": "string", "description": "URL of the media attached to the post.", "format": "uri" },
+        "type": { "type": "string", "description": "Type of the post (e.g., 'text', 'video', 'question')." },
+        "subject": { "type": "string", "description": "The subject category of the post." },
+        "createdAt": { "type": "string", "description": "Timestamp of when the post was created.", "format": "date-time" },
+        "likes": { "type": "number", "description": "Number of likes the post has received." },
+        "comments": { "type": "array", "description": "References to Comments. (Relationship: Post 1:N Comment)", "items": { "type": "string" } },
+        "reportCount": { "type": "number", "description": "Number of times the post has been reported for abuse." }
       },
-      "required": [
-        "id",
-        "userId",
-        "authorName",
-        "authorHandle",
-        "content",
-        "type",
-        "createdAt"
-      ]
+      "required": ["id", "userId", "authorName", "authorHandle", "content", "type", "createdAt"]
     },
     "Comment": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -289,35 +108,13 @@
       "type": "object",
       "description": "Represents a comment on a post.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the comment."
-        },
-        "postId": {
-          "type": "string",
-          "description": "Reference to Post. (Relationship: Post 1:N Comment)"
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N Comment)"
-        },
-        "content": {
-          "type": "string",
-          "description": "Content of the comment."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp of when the comment was created.",
-          "format": "date-time"
-        }
+        "id": { "type": "string", "description": "Unique identifier for the comment." },
+        "postId": { "type": "string", "description": "Reference to Post. (Relationship: Post 1:N Comment)" },
+        "userId": { "type": "string", "description": "Reference to User. (Relationship: User 1:N Comment)" },
+        "content": { "type": "string", "description": "Content of the comment." },
+        "createdAt": { "type": "string", "description": "Timestamp of when the comment was created.", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "postId",
-        "userId",
-        "content",
-        "createdAt"
-      ]
+      "required": ["id", "postId", "userId", "content", "createdAt"]
     },
     "ParentalVerification": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -325,42 +122,14 @@
       "type": "object",
       "description": "Represents a parental verification code.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the verification code."
-        },
-        "code": {
-          "type": "string",
-          "description": "The verification code."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N ParentalVerification)"
-        },
-        "parentEmail": {
-          "type": "string",
-          "description": "Email address of the parent.",
-          "format": "email"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp of when the code was created.",
-          "format": "date-time"
-        },
-        "expiresAt": {
-          "type": "string",
-          "description": "Timestamp of when the code expires.",
-          "format": "date-time"
-        }
+        "id": { "type": "string", "description": "Unique identifier for the verification code." },
+        "code": { "type": "string", "description": "The verification code." },
+        "userId": { "type": "string", "description": "Reference to User. (Relationship: User 1:N ParentalVerification)" },
+        "parentEmail": { "type": "string", "description": "Email address of the parent.", "format": "email" },
+        "createdAt": { "type": "string", "description": "Timestamp of when the code was created.", "format": "date-time" },
+        "expiresAt": { "type": "string", "description": "Timestamp of when the code expires.", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "code",
-        "userId",
-        "parentEmail",
-        "createdAt",
-        "expiresAt"
-      ]
+      "required": ["id", "code", "userId", "parentEmail", "createdAt", "expiresAt"]
     },
     "StudyRoom": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -368,49 +137,16 @@
       "type": "object",
       "description": "Represents a study room.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the study room."
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the study room."
-        },
-        "creatorId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N StudyRoom) User ID of the study room creator."
-        },
-        "participants": {
-          "type": "array",
-          "description": "References to Users. (Relationship: StudyRoom N:N User) Array of user IDs of participants in the study room.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "subject": {
-          "type": "string",
-          "description": "Subject of the study room."
-        },
-        "status": {
-            "type": "string",
-            "description": "The current status of the room.",
-            "enum": ["live", "upcoming"]
-        },
-        "maxParticipants": {
-            "type": "number",
-            "description": "Maximum number of participants allowed."
-        },
-        "startTime": {
-            "type": "string",
-            "description": "The start time for upcoming rooms.",
-            "format": "date-time"
-        }
+        "id": { "type": "string", "description": "Unique identifier for the study room." },
+        "name": { "type": "string", "description": "Name of the study room." },
+        "creatorId": { "type": "string", "description": "Reference to User. (Relationship: User 1:N StudyRoom) User ID of the study room creator." },
+        "participants": { "type": "array", "description": "References to Users. (Relationship: StudyRoom N:N User) Array of user IDs of participants in the study room.", "items": { "type": "string" } },
+        "subject": { "type": "string", "description": "Subject of the study room." },
+        "status": { "type": "string", "description": "The current status of the room.", "enum": ["live", "upcoming"] },
+        "maxParticipants": { "type": "number", "description": "Maximum number of participants allowed." },
+        "startTime": { "type": "string", "description": "The start time for upcoming rooms.", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "name",
-        "creatorId"
-      ]
+      "required": ["id", "name", "creatorId"]
     },
     "Game": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -418,35 +154,13 @@
       "type": "object",
       "description": "Represents a game record.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the game record."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N Game)"
-        },
-        "gameType": {
-          "type": "string",
-          "description": "Type of game (e.g., 'focus-taps', 'word-ninja')."
-        },
-        "score": {
-          "type": "number",
-          "description": "Score achieved in the game."
-        },
-        "timestamp": {
-          "type": "string",
-          "description": "Timestamp of when the game was played.",
-          "format": "date-time"
-        }
+        "id": { "type": "string", "description": "Unique identifier for the game record." },
+        "userId": { "type": "string", "description": "Reference to User. (Relationship: User 1:N Game)" },
+        "gameType": { "type": "string", "description": "Type of game (e.g., 'focus-taps', 'word-ninja')." },
+        "score": { "type": "number", "description": "Score achieved in the game." },
+        "timestamp": { "type": "string", "description": "Timestamp of when the game was played.", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "userId",
-        "gameType",
-        "score",
-        "timestamp"
-      ]
+      "required": ["id", "userId", "gameType", "score", "timestamp"]
     },
     "TalentEntry": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -454,53 +168,16 @@
       "type": "object",
       "description": "Represents a single entry in the Talent Hub.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the talent entry."
-        },
-        "userId": {
-          "type": "string",
-          "description": "The ID of the user who created this entry."
-        },
-        "title": {
-          "type": "string",
-          "description": "The title of the talent entry."
-        },
-        "description": {
-          "type": "string",
-          "description": "A description of the talent."
-        },
-        "mediaUrl": {
-          "type": "string",
-          "description": "URL of the uploaded image or video.",
-          "format": "uri"
-        },
-        "likes": {
-          "type": "array",
-          "description": "An array of user IDs who have liked this entry.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "comments": {
-          "type": "array",
-          "description": "An array of comment IDs related to this entry.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp of when the entry was created.",
-          "format": "date-time"
-        }
+        "id": { "type": "string", "description": "Unique identifier for the talent entry." },
+        "userId": { "type": "string", "description": "The ID of the user who created this entry." },
+        "title": { "type": "string", "description": "The title of the talent entry." },
+        "description": { "type": "string", "description": "A description of the talent." },
+        "mediaUrl": { "type": "string", "description": "URL of the uploaded image or video.", "format": "uri" },
+        "likes": { "type": "array", "description": "An array of user IDs who have liked this entry.", "items": { "type": "string" } },
+        "comments": { "type": "array", "description": "An array of comment IDs related to this entry.", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "description": "Timestamp of when the entry was created.", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "userId",
-        "title",
-        "createdAt"
-      ]
+      "required": ["id", "userId", "title", "createdAt"]
     },
     "Chat": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -510,17 +187,7 @@
       "properties": {
         "id": { "type": "string" },
         "participants": { "type": "array", "items": { "type": "string" } },
-        "participantInfo": { 
-          "type": "array", 
-          "items": { 
-            "type": "object",
-            "properties": {
-              "userId": { "type": "string" },
-              "name": { "type": "string" },
-              "avatarUrl": { "type": "string", "format": "uri" }
-            }
-          } 
-        },
+        "participantInfo": { "type": "array", "items": { "type": "object", "properties": { "userId": { "type": "string" }, "name": { "type": "string" }, "avatarUrl": { "type": "string", "format": "uri" } } } },
         "lastMessage": { "type": "string" },
         "lastSenderId": { "type": "string" },
         "lastTimestamp": { "type": "string", "format": "date-time" },
@@ -693,248 +360,85 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user profiles.  Path-based ownership enforced.  No denormalization needed as this is the root for user-specific data.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/transactions/{transactionId}",
-        "definition": {
-          "entityName": "Transaction",
-          "schema": {
-            "$ref": "#/backend/entities/Transaction"
-          },
-          "description": "Stores transaction history for each user. Enforces ownership via path. No denormalization needed as access depends on user ID.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
-            {
-              "name": "transactionId",
-              "description": "The unique identifier for the transaction."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/posts/{postId}",
-        "definition": {
-          "entityName": "Post",
-          "schema": {
-            "$ref": "#/backend/entities/Post"
-          },
-          "description": "Stores user-generated posts. Publicly readable, but only the owner can write/delete.",
-          "params": [
-            {
-              "name": "postId",
-              "description": "The unique identifier for the post."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/posts/{postId}/comments/{commentId}",
-        "definition": {
-          "entityName": "Comment",
-          "schema": {
-            "$ref": "#/backend/entities/Comment"
-          },
-          "description": "Stores comments for each post. Enforces ownership and post relationship via path. No denormalization needed as access depends on user and post ID.",
-          "params": [
-            {
-              "name": "postId",
-              "description": "The unique identifier for the post."
-            },
-            {
-              "name": "commentId",
-              "description": "The unique identifier for the comment."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/parentalVerifications/{verificationId}",
-        "definition": {
-          "entityName": "ParentalVerification",
-          "schema": {
-            "$ref": "#/backend/entities/ParentalVerification"
-          },
-          "description": "Stores parental verification codes for each user.  Enforces ownership via path. No denormalization needed as access depends on user ID.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
-            {
-              "name": "verificationId",
-              "description": "The unique identifier for the parental verification record."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/studyRooms/{studyRoomId}",
-        "definition": {
-          "entityName": "StudyRoom",
-          "schema": {
-            "$ref": "#/backend/entities/StudyRoom"
-          },
-          "description": "Stores study room information. Participants array can be used for access control.",
-          "params": [
-            {
-              "name": "studyRoomId",
-              "description": "The unique identifier for the study room."
-            }
-          ]
-        }
-      },
-       {
-        "path": "/studyRooms/{studyRoomId}/messages/{messageId}",
-        "definition": {
-          "entityName": "Message",
-          "schema": { "$ref": "#/backend/entities/Message" },
-          "description": "Sub-collection for messages within a specific study room."
-        }
-      },
-      {
-        "path": "/users/{userId}/games/{gameId}",
-        "definition": {
-          "entityName": "Game",
-          "schema": {
-            "$ref": "#/backend/entities/Game"
-          },
-          "description": "Stores game records for each user. Enforces ownership via path. No denormalization needed as access depends on user ID.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
-            {
-              "name": "gameId",
-              "description": "The unique identifier for the game record."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/talents/{talentId}",
-        "definition": {
-          "entityName": "TalentEntry",
-          "schema": {
-            "$ref": "#/backend/entities/TalentEntry"
-          },
-          "description": "Stores talent hub entries. Publicly readable, but only the owner can write/delete.",
-          "params": [
-            {
-              "name": "talentId",
-              "description": "The unique identifier for the talent entry."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/chats/{chatId}",
-        "definition": {
-          "entityName": "Chat",
-          "schema": { "$ref": "#/backend/entities/Chat" },
-          "description": "Top-level collection for chat conversations."
-        }
-      },
-      {
-        "path": "/chats/{chatId}/messages/{messageId}",
-        "definition": {
-          "entityName": "Message",
-          "schema": { "$ref": "#/backend/entities/Message" },
-          "description": "Sub-collection for messages within a specific chat."
-        }
-      },
-      {
-        "path": "/courses/{courseId}",
-        "definition": {
-          "entityName": "Course",
-          "schema": { "$ref": "#/backend/entities/Course" },
-          "description": "Stores course information. Publicly readable."
-        }
-      },
-      {
-        "path": "/courses/{courseId}/lessons/{lessonId}",
-        "definition": {
-          "entityName": "Lesson",
-          "schema": { "$ref": "#/backend/entities/Lesson" },
-          "description": "Stores lessons for each course. Publicly readable."
-        }
-      },
-      {
-        "path": "/users/{userId}/enrollments/{courseId}",
-        "definition": {
-          "entityName": "Enrollment",
-          "schema": { "$ref": "#/backend/entities/Enrollment" },
-          "description": "Stores user enrollments and progress. Path-based ownership."
-        }
-      },
-      {
-        "path": "/partners/{partnerId}",
-        "definition": {
-          "entityName": "Partner",
-          "schema": { "$ref": "#/backend/entities/Partner" },
-          "description": "Stores public information for partner organizations."
-        }
-      },
-      {
-        "path": "/contests/{contestId}",
-        "definition": {
-          "entityName": "Contest",
-          "schema": { "$ref": "#/backend/entities/Contest" },
-          "description": "Stores information about platform-wide contests. Publicly readable."
-        }
-      },
-      {
-        "path": "/app-settings/economy",
-        "definition": {
-          "entityName": "EconomySettings",
-          "schema": { "$ref": "#/backend/entities/EconomySettings" },
-          "description": "Stores global settings for the app's point economy. This is a singleton document."
-        }
-      },
-       {
-        "path": "/app-settings/subscriptionPlans",
-        "definition": {
-          "entityName": "SubscriptionPlan",
-          "schema": { "$ref": "#/backend/entities/SubscriptionPlan" },
-          "description": "Stores available subscription plans. Publicly readable."
-        }
-      },
-      {
-        "path": "/app-settings/partnerSubscriptionPlans",
-        "definition": {
-          "entityName": "PartnerSubscriptionPlan",
-          "schema": { "$ref": "#/backend/entities/PartnerSubscriptionPlan" },
-          "description": "Stores available subscription plans for partners. Admin-only access."
-        }
-      },
-      {
-        "path": "/app-settings/coinBundles",
-        "definition": {
-          "entityName": "CoinBundle",
-          "schema": { "$ref": "#/backend/entities/CoinBundle" },
-          "description": "Stores available coin bundles for purchase. Publicly readable."
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability, aligning with the specified principles. It leverages path-based ownership for user-related data and segregates data with differing access requirements into separate collections. The structure avoids hierarchical authorization dependencies by directly associating user IDs with their respective data (transactions, posts, games), thus enabling atomic operations and simplifying security rules.\\n\\nUsers have private profiles under `/users/{userId}`. Transactions, Posts, Games are all nested under `/users/{userId}` creating simple, safe, scalable ownership.\\n\\nParental verification codes are stored separately under the user's ID to allow for independent management without affecting other user data.\\n\\nStudy rooms, due to their collaborative nature, are stored in a top-level `/studyRooms` collection. The `participants` array allows direct mapping of users to study rooms, enabling efficient queries for study rooms a user participates in.\\n\\nTalent Hub entries are in a top-level `/talents` collection for public visibility, with ownership enforced via a `userId` field within the document.\\n\\nThis structure ensures QAPs (Rules are not Filters) by segregating data based on access control. Security rules can efficiently authorize list operations without filtering data based on document content, which ensures scalability and prevents performance bottlenecks."
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stores user profiles. Path-based ownership enforced."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Stores transaction history for each user. Enforces ownership via path."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Stores user-generated posts. Publicly readable, but only the owner can write/delete."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Stores comments for each post. Enforces ownership and post relationship via path."
+    },
+    "/users/{userId}/parentalVerifications/{verificationId}": {
+      "schema": { "$ref": "#/entities/ParentalVerification" },
+      "description": "Stores parental verification codes for each user. Enforces ownership via path."
+    },
+    "/studyRooms/{studyRoomId}": {
+      "schema": { "$ref": "#/entities/StudyRoom" },
+      "description": "Stores study room information. Participants array can be used for access control."
+    },
+    "/studyRooms/{studyRoomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Sub-collection for messages within a specific study room."
+    },
+    "/users/{userId}/games/{gameId}": {
+      "schema": { "$ref": "#/entities/Game" },
+      "description": "Stores game records for each user. Enforces ownership via path."
+    },
+    "/talents/{talentId}": {
+      "schema": { "$ref": "#/entities/TalentEntry" },
+      "description": "Stores talent hub entries. Publicly readable, but only the owner can write/delete."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/Chat" },
+      "description": "Top-level collection for chat conversations."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Sub-collection for messages within a specific chat."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Stores course information. Publicly readable."
+    },
+    "/courses/{courseId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/Lesson" },
+      "description": "Stores lessons for each course. Publicly readable."
+    },
+    "/users/{userId}/enrollments/{courseId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "Stores user enrollments and progress. Path-based ownership."
+    },
+    "/partners/{partnerId}": {
+      "schema": { "$ref": "#/entities/Partner" },
+      "description": "Stores public information for partner organizations."
+    },
+    "/contests/{contestId}": {
+      "schema": { "$ref": "#/entities/Contest" },
+      "description": "Stores information about platform-wide contests. Publicly readable."
+    },
+    "/app-settings/economy": {
+      "schema": { "$ref": "#/entities/EconomySettings" },
+      "description": "Stores global settings for the app's point economy. This is a singleton document."
+    },
+    "/app-settings/subscriptionPlans": {
+      "schema": { "$ref": "#/entities/SubscriptionPlan" },
+      "description": "Stores available subscription plans. Publicly readable."
+    },
+    "/app-settings/partnerSubscriptionPlans": {
+      "schema": { "$ref": "#/entities/PartnerSubscriptionPlan" },
+      "description": "Stores available subscription plans for partners. Admin-only access."
+    },
+    "/app-settings/coinBundles": {
+      "schema": { "$ref": "#/entities/CoinBundle" },
+      "description": "Stores available coin bundles for purchase. Publicly readable."
+    }
   }
 }

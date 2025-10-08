@@ -11,7 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Star, Save, Coins } from 'lucide-react';
-import { getEconomySettingsAction, updateEconomySettingsAction } from '@/app/actions';
+import { getEconomySettingsAction, updateEconomySettingsAction, type EconomySettings } from '@/app/actions';
 
 const economySettingsSchema = z.object({
   pointsForCreatingEvent: z.coerce.number().int().min(0),
@@ -20,7 +20,9 @@ const economySettingsSchema = z.object({
   pointsForAnsweringQuestion: z.coerce.number().int().min(0),
   pointsForVideoPost: z.coerce.number().int().min(0),
   pointsForCreatingQuiz: z.coerce.number().int().min(0),
-  pointsForPlayingGame: z.coerce.number().int().min(0),
+  rewardForGameWin: z.coerce.number().int().min(0),
+  costForGamePlay: z.coerce.number().int().min(0),
+  costForAITask: z.coerce.number().int().min(0),
   costForAIFeed: z.coerce.number().int().min(0),
   costForAIRecommendations: z.coerce.number().int().min(0),
   costForAITranslation: z.coerce.number().int().min(0),
@@ -29,19 +31,21 @@ const economySettingsSchema = z.object({
 type EconomySettingsFormValues = z.infer<typeof economySettingsSchema>;
 
 const earningFields: { name: keyof EconomySettingsFormValues; label: string; description: string }[] = [
-    { name: 'pointsForCreatingEvent', label: 'Points for Creating an Event', description: 'Awarded when a user creates a new study room or debate.' },
-    { name: 'pointsForJoiningEvent', label: 'Points for Joining an Event', description: 'Awarded to the host for each student that joins.' },
-    { name: 'pointsForAskingQuestion', label: 'Points for Asking a Question', description: 'Awarded for posting a new question in the Q&A feed.' },
-    { name: 'pointsForAnsweringQuestion', label: 'Points for Answering a Question', description: 'Awarded when a user provides a reply to a question.' },
-    { name: 'pointsForVideoPost', label: 'Points for Creating a Video Post', description: 'For posting an entertainment or educational video.' },
-    { name: 'pointsForCreatingQuiz', label: 'Points for Creating a Quiz/Game', description: 'Awarded for creating new learning activities.' },
-    { name: 'pointsForPlayingGame', label: 'Points for Playing a Brain Game', description: 'Awarded for completing a brain game.' },
+    { name: 'pointsForCreatingEvent', label: 'Creating an Event', description: 'User creates a new study room or debate.' },
+    { name: 'pointsForJoiningEvent', label: 'Joining an Event', description: 'Host earns for each student that joins.' },
+    { name: 'pointsForAskingQuestion', label: 'Asking a Question', description: 'User posts a new question in the Q&A feed.' },
+    { name: 'pointsForAnsweringQuestion', label: 'Answering a Question', description: 'User provides a reply to a question.' },
+    { name: 'pointsForVideoPost', label: 'Creating a Video Post', description: 'For posting an entertainment or educational video.' },
+    { name: 'pointsForCreatingQuiz', label: 'Creating a Quiz/Game', description: 'User creates new learning activities.' },
+    { name: 'rewardForGameWin', label: 'Winning a Brain Game', description: 'Awarded for winning a brain game.' },
 ];
 
 const spendingFields: { name: keyof EconomySettingsFormValues; label: string; description: string }[] = [
-    { name: 'costForAIFeed', label: 'Cost for AI "For You" Feed', description: 'Deducted for getting personalized content recommendations.' },
-    { name: 'costForAIRecommendations', label: 'Cost for AI Recommendations', description: 'Deducted for using special AI recommendation features.' },
-    { name: 'costForAITranslation', label: 'Cost for Language Translation', description: 'Deducted for using AI-powered language translation.' },
+    { name: 'costForGamePlay', label: 'Playing a Game', description: 'Cost for one play of any brain game.' },
+    { name: 'costForAITask', label: 'AI Task Generation', description: 'Deducted for generating a creative task in the Brain Lab.'},
+    { name: 'costForAIFeed', label: 'AI "For You" Feed', description: 'Deducted for getting personalized content recommendations.' },
+    { name: 'costForAIRecommendations', label: 'AI Recommendations', description: 'Deducted for using special AI recommendation features.' },
+    { name: 'costForAITranslation', label: 'Language Translation', description: 'Deducted for using AI-powered language translation.' },
 ];
 
 
@@ -58,7 +62,9 @@ export default function EconomyManagementPage() {
       pointsForAnsweringQuestion: 0,
       pointsForVideoPost: 0,
       pointsForCreatingQuiz: 0,
-      pointsForPlayingGame: 0,
+      rewardForGameWin: 0,
+      costForGamePlay: 0,
+      costForAITask: 0,
       costForAIFeed: 0,
       costForAIRecommendations: 0,
       costForAITranslation: 0,
@@ -189,5 +195,3 @@ export default function EconomyManagementPage() {
     </div>
   );
 }
-
-    
