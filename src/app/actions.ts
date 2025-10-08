@@ -3,11 +3,11 @@
 
 import { generateCreativeTasks, type GenerateCreativeTasksInput } from "@/ai/flows/generate-creative-tasks";
 import { collection, getDocs, query, where, limit, doc, runTransaction, setDoc, serverTimestamp } from "firebase/firestore";
-import { getSdks } from "@/firebase/server-sdk";
-import { initializeFirebaseAdmin } from "@/firebase/server-sdk";
+import { initializeFirebaseAdmin, getSdks } from "@/firebase/server-sdk";
 import { getAuth } from "firebase-admin/auth";
 import { cookies } from "next/headers";
 
+// This MUST be called at the top of the file to initialize the admin SDK
 initializeFirebaseAdmin();
 
 async function getUserIdFromSession() {
