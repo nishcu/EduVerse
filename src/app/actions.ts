@@ -44,7 +44,7 @@ export async function generateTaskAction(input: GenerateCreativeTasksInput) {
 
             const economySettingsDoc = await transaction.get(economySettingsRef);
             const economySettings = economySettingsDoc.data() || {};
-            const costPerTask = economySettings.pointsForAITask || 5;
+            const costPerTask = economySettings.costForAITask || 5;
 
             if ((userData.wallet || 0) < costPerTask) {
                 throw new Error(`Insufficient funds. This action costs ${costPerTask} Knowledge Coins.`);
@@ -130,7 +130,7 @@ export async function createPostAction(input: CreatePostInput) {
 
             const economySettingsDoc = await transaction.get(economySettingsRef);
             const economySettings = economySettingsDoc.data() || {};
-            const pointsForPost = economySettings.pointsForPost || 10;
+            const pointsForPost = economySettings.pointsForVideoPost || 10;
 
             const newPostRef = doc(postsRef);
             const postData = {
@@ -359,12 +359,16 @@ export async function getAllPartnersAction() {
 
 
 export type EconomySettings = {
-    pointsForPost: number;
-    pointsForQuiz: number;
-    pointsForGame: number;
-    pointsForDailySession: number;
-    pointsForHelping: number;
-    pointsForAITask: number;
+    pointsForCreatingEvent: number;
+    pointsForJoiningEvent: number;
+    pointsForAskingQuestion: number;
+    pointsForAnsweringQuestion: number;
+    pointsForVideoPost: number;
+    pointsForCreatingQuiz: number;
+    pointsForPlayingGame: number;
+    costForAIFeed: number;
+    costForAIRecommendations: number;
+    costForAITranslation: number;
 }
 
 export async function getEconomySettingsAction() {
@@ -383,7 +387,18 @@ export async function getEconomySettingsAction() {
             return { success: true, data: docSnap.data() as EconomySettings };
         } else {
             // Return default settings if document doesn't exist
-            return { success: true, data: { pointsForPost: 0, pointsForQuiz: 0, pointsForGame: 0, pointsForDailySession: 0, pointsForHelping: 0, pointsForAITask: 0 } };
+            return { success: true, data: {
+                pointsForCreatingEvent: 0,
+                pointsForJoiningEvent: 0,
+                pointsForAskingQuestion: 0,
+                pointsForAnsweringQuestion: 0,
+                pointsForVideoPost: 0,
+                pointsForCreatingQuiz: 0,
+                pointsForPlayingGame: 0,
+                costForAIFeed: 0,
+                costForAIRecommendations: 0,
+                costForAITranslation: 0,
+            } };
         }
     } catch (error: any) {
         console.error('Error getting economy settings:', error);
@@ -430,7 +445,7 @@ export async function awardDailySessionPointsAction() {
 
             const economySettingsDoc = await transaction.get(economySettingsRef);
             const economySettings = economySettingsDoc.data() || {};
-            const pointsForDailySession = economySettings.pointsForDailySession || 50;
+            const pointsForDailySession = economySettings.pointsForPlayingGame || 50;
             pointsAwarded = pointsForDailySession;
 
             const userData = userDoc.data();

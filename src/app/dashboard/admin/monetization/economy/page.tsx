@@ -10,32 +10,38 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Star, Save } from 'lucide-react';
+import { Loader2, Star, Save, Coins } from 'lucide-react';
 import { getEconomySettingsAction, updateEconomySettingsAction } from '@/app/actions';
 
 const economySettingsSchema = z.object({
-  pointsForPost: z.coerce.number().int().min(0, "Must be a positive number"),
-  pointsForQuiz: z.coerce.number().int().min(0, "Must be a positive number"),
-  rewardForGameWin: z.coerce.number().int().min(0, "Must be a positive number"),
-  costForGamePlay: z.coerce.number().int().min(0, "Must be a positive number"),
-  pointsForDailySession: z.coerce.number().int().min(0, "Must be a positive number"),
-  pointsForHelping: z.coerce.number().int().min(0, "Must be a positive number"),
-  pointsForAITask: z.coerce.number().int().min(0, "Must be a positive number"),
+  pointsForCreatingEvent: z.coerce.number().int().min(0),
+  pointsForJoiningEvent: z.coerce.number().int().min(0),
+  pointsForAskingQuestion: z.coerce.number().int().min(0),
+  pointsForAnsweringQuestion: z.coerce.number().int().min(0),
+  pointsForVideoPost: z.coerce.number().int().min(0),
+  pointsForCreatingQuiz: z.coerce.number().int().min(0),
+  pointsForPlayingGame: z.coerce.number().int().min(0),
+  costForAIFeed: z.coerce.number().int().min(0),
+  costForAIRecommendations: z.coerce.number().int().min(0),
+  costForAITranslation: z.coerce.number().int().min(0),
 });
 
 type EconomySettingsFormValues = z.infer<typeof economySettingsSchema>;
 
 const earningFields: { name: keyof EconomySettingsFormValues; label: string; description: string }[] = [
-    { name: 'pointsForPost', label: 'Points for New Post', description: 'Awarded when a user creates a new post.' },
-    { name: 'pointsForQuiz', label: 'Points for Quiz Completion', description: 'Awarded for successfully completing a quiz.' },
-    { name: 'rewardForGameWin', label: 'Reward for Game Win', description: 'Awarded for winning a game in the arcade.' },
-    { name: 'pointsForDailySession', label: 'Daily Session Bonus', description: 'Bonus points for completing all daily brain-lab games.' },
-    { name: 'pointsForHelping', label: 'Points for Helping Others', description: 'Awarded for a helpful answer in a Study Room.' },
+    { name: 'pointsForCreatingEvent', label: 'Points for Creating an Event', description: 'Awarded when a user creates a new study room or debate.' },
+    { name: 'pointsForJoiningEvent', label: 'Points for Joining an Event', description: 'Awarded to the host for each student that joins.' },
+    { name: 'pointsForAskingQuestion', label: 'Points for Asking a Question', description: 'Awarded for posting a new question in the Q&A feed.' },
+    { name: 'pointsForAnsweringQuestion', label: 'Points for Answering a Question', description: 'Awarded when a user provides a reply to a question.' },
+    { name: 'pointsForVideoPost', label: 'Points for Creating a Video Post', description: 'For posting an entertainment or educational video.' },
+    { name: 'pointsForCreatingQuiz', label: 'Points for Creating a Quiz/Game', description: 'Awarded for creating new learning activities.' },
+    { name: 'pointsForPlayingGame', label: 'Points for Playing a Brain Game', description: 'Awarded for completing a brain game.' },
 ];
 
 const spendingFields: { name: keyof EconomySettingsFormValues; label: string; description: string }[] = [
-    { name: 'pointsForAITask', label: 'Cost per AI Task', description: 'Deducted when a user generates a task in the Brain Lab.' },
-    { name: 'costForGamePlay', label: 'Cost per Game Play', description: 'Deducted for each game played in the arcade.' },
+    { name: 'costForAIFeed', label: 'Cost for AI "For You" Feed', description: 'Deducted for getting personalized content recommendations.' },
+    { name: 'costForAIRecommendations', label: 'Cost for AI Recommendations', description: 'Deducted for using special AI recommendation features.' },
+    { name: 'costForAITranslation', label: 'Cost for Language Translation', description: 'Deducted for using AI-powered language translation.' },
 ];
 
 
@@ -46,13 +52,16 @@ export default function EconomyManagementPage() {
   const form = useForm<EconomySettingsFormValues>({
     resolver: zodResolver(economySettingsSchema),
     defaultValues: {
-      pointsForPost: 0,
-      pointsForQuiz: 0,
-      rewardForGameWin: 0,
-      costForGamePlay: 0,
-      pointsForDailySession: 0,
-      pointsForHelping: 0,
-      pointsForAITask: 0,
+      pointsForCreatingEvent: 0,
+      pointsForJoiningEvent: 0,
+      pointsForAskingQuestion: 0,
+      pointsForAnsweringQuestion: 0,
+      pointsForVideoPost: 0,
+      pointsForCreatingQuiz: 0,
+      pointsForPlayingGame: 0,
+      costForAIFeed: 0,
+      costForAIRecommendations: 0,
+      costForAITranslation: 0,
     },
   });
 
@@ -96,8 +105,8 @@ export default function EconomyManagementPage() {
       <div className="flex items-center gap-4">
         <Star className="h-10 w-10 text-primary" />
         <div>
-          <h1 className="font-headline text-4xl font-bold">Point Economy</h1>
-          <p className="text-muted-foreground">Control points awarded and redeemed for activities across the platform.</p>
+          <h1 className="font-headline text-4xl font-bold">Points System</h1>
+          <p className="text-muted-foreground">Control how users earn and spend Knowledge Coins across the platform.</p>
         </div>
       </div>
       <Card>
@@ -110,9 +119,12 @@ export default function EconomyManagementPage() {
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-12">
                         <div>
-                            <h2 className="text-xl font-semibold font-headline mb-1">Earning Points</h2>
-                            <p className="text-muted-foreground text-sm mb-6">Define how many Knowledge Coins users earn for completing tasks.</p>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <h2 className="text-xl font-semibold font-headline mb-1 flex items-center gap-2">
+                                <Star className="h-5 w-5 text-yellow-500" />
+                                Knowledge Coin Earnings
+                            </h2>
+                            <p className="text-muted-foreground text-sm mb-6">Define how many coins users earn for their contributions.</p>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                                 {earningFields.map(({ name, label, description }) => (
                                     <FormField
                                         key={name}
@@ -134,9 +146,12 @@ export default function EconomyManagementPage() {
                         </div>
 
                         <div>
-                            <h2 className="text-xl font-semibold font-headline mb-1">Spending Points</h2>
-                            <p className="text-muted-foreground text-sm mb-6">Set the cost for using premium features or playing games.</p>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <h2 className="text-xl font-semibold font-headline mb-1 flex items-center gap-2">
+                                <Coins className="h-5 w-5 text-red-500" />
+                                Coin Usage (Spending)
+                            </h2>
+                            <p className="text-muted-foreground text-sm mb-6">Set the coin cost for using special AI features.</p>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                                 {spendingFields.map(({ name, label, description }) => (
                                     <FormField
                                         key={name}

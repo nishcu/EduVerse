@@ -606,13 +606,16 @@
       "type": "object",
       "description": "Defines the point values for various activities in the application.",
       "properties": {
-        "pointsForPost": { "type": "number", "description": "Points awarded for creating a new post." },
-        "pointsForQuiz": { "type": "number", "description": "Points awarded for completing a quiz." },
-        "rewardForGameWin": { "type": "number", "description": "Points awarded for winning a game." },
-        "costForGamePlay": { "type": "number", "description": "Points deducted for playing a game." },
-        "pointsForDailySession": { "type": "number", "description": "Bonus points for completing the daily session." },
-        "pointsForHelping": { "type": "number", "description": "Points awarded for helping another user in a study room." },
-        "pointsForAITask": { "type": "number", "description": "Points deducted for using an AI-powered task." }
+        "pointsForCreatingEvent": { "type": "number" },
+        "pointsForJoiningEvent": { "type": "number" },
+        "pointsForAskingQuestion": { "type": "number" },
+        "pointsForAnsweringQuestion": { "type": "number" },
+        "pointsForVideoPost": { "type": "number" },
+        "pointsForCreatingQuiz": { "type": "number" },
+        "pointsForPlayingGame": { "type": "number" },
+        "costForAIFeed": { "type": "number" },
+        "costForAIRecommendations": { "type": "number" },
+        "costForAITranslation": { "type": "number" }
       }
     },
     "SubscriptionPlan": {
