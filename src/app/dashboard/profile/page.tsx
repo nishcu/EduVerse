@@ -16,7 +16,8 @@ import { doc } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChildView } from "@/components/child-view";
 import { useToast } from "@/hooks/use-toast";
-import { addChildAction } from "@/app/actions";
+import { AddChildDialog } from "@/components/add-child-dialog";
+import { useState } from "react";
 
 const AchievementIcon = ({ icon }: { icon: string }) => {
     switch (icon) {
@@ -196,21 +197,15 @@ function StudentProfile({ userProfile }: { userProfile: any }) {
 
 function ParentProfile({ userProfile }: { userProfile: any }) {
     const avatar = PlaceHolderImages.find(p => p.id === userProfile?.avatarId || 'user-avatar');
-    // Mock data for multiple children
-    const mockChildren = [
+    // MOCK: This would come from a query in a real app
+    const [children, setChildren] = useState([
         { id: "child-1", name: "Alex", grade: "8", school: "Spring Hills Middle", avatarId: "user-avatar"},
         { id: "child-2", name: "Ben", grade: "5", school: "Oakwood Elementary", avatarId: "user-avatar-2"},
-    ];
-    const { toast } = useToast();
-
-    const handleAddChild = async () => {
-        const result = await addChildAction();
-        toast({
-            title: result.success ? "Success" : "Feature Coming Soon",
-            description: result.error || "This functionality will be available shortly.",
-            variant: result.success ? "default" : "destructive"
-        })
-    }
+    ]);
+    
+    const handleChildAdded = (newChild: any) => {
+        setChildren(currentChildren => [...currentChildren, newChild]);
+    };
     
     return (
          <div className="space-y-8">
@@ -264,15 +259,12 @@ function ParentProfile({ userProfile }: { userProfile: any }) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                           {mockChildren.map(child => (
+                           {children.map(child => (
                                 <ChildView key={child.id} child={child} />
                            ))}
                         </CardContent>
                     </Card>
-                    <Button variant="outline" className="w-full" onClick={handleAddChild}>
-                        <UserPlus className="mr-2 h-4 w-4"/>
-                        Add Another Child
-                    </Button>
+                    <AddChildDialog onChildAdded={handleChildAdded} />
                 </div>
             </div>
         </div>

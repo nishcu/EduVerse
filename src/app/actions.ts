@@ -189,8 +189,77 @@ export async function updateChildControlsAction(childId: string, controls: Contr
     }
 }
 
-export async function addChildAction() {
-    return { success: false, error: 'This feature is not yet implemented.' };
+type AddChildInput = {
+    name: string;
+    handle: string;
+    email: string;
+    password?: string;
+};
+
+export async function addChildAction(input: AddChildInput) {
+    const parentId = await getUserIdFromSession();
+    if (!parentId) {
+        return { success: false, error: 'You must be logged in to add a child.' };
+    }
+
+    try {
+        const { auth, firestore } = getSdks(initializeFirebaseAdmin().app);
+        
+        // 1. Get Parent's Email
+        const parentUserRecord = await auth.getUser(parentId);
+        const parentEmail = parentUserRecord.email;
+        if (!parentEmail) {
+            return { success: false, error: 'Parent email is not available.' };
+        }
+
+        // 2. Create Child User in Firebase Auth
+        const childUserRecord = await auth.createUser({
+            email: input.email,
+            password: input.password,
+            displayName: input.name,
+        });
+
+        // 3. Create Child User Document in Firestore
+        const childDocRef = doc(firestore, 'users', childUserRecord.uid);
+        const childData = {
+            id: childUserRecord.uid,
+            email: input.email,
+            name: input.name,
+            handle: input.handle,
+            role: 'student',
+            parentEmail: parentEmail,
+            isParentalVerified: true, // Verified by the parent who is creating the account
+            bio: "Welcome to EduVerse Architect! This account was created by your parent.",
+            willingToTutor: false,
+            medium: ['English'],
+            avatarUrl: '',
+            knowledgePoints: 100,
+            wallet: 100,
+            subscription: 'free',
+            achievements: [],
+            subjects: [],
+            interests: [],
+            parentalControls: {
+                spending: false, chat: false, timelimit: false, reports: true,
+                aiTools: true, talentHub: true, shop: false, publicPosts: true,
+                studyRooms: true, tutorContact: false,
+            },
+        };
+        await setDoc(childDocRef, childData);
+
+        return { success: true, data: { ...childData, id: childUserRecord.uid } };
+
+    } catch (error: any) {
+        console.error("Error adding child:", error);
+        // Provide more specific error messages
+        if (error.code === 'auth/email-already-exists') {
+            return { success: false, error: 'This email is already in use by another account.' };
+        }
+        if (error.code === 'auth/invalid-password') {
+            return { success: false, error: 'The password must be at least 6 characters long.' };
+        }
+        return { success: false, error: error.message || "An unexpected error occurred." };
+    }
 }
 
 export async function viewChildActivityAction() {
