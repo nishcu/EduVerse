@@ -584,6 +584,19 @@
         }
       },
       "required": ["id", "name", "description"]
+    },
+    "EconomySettings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "EconomySettings",
+      "type": "object",
+      "description": "Defines the point values for various activities in the application.",
+      "properties": {
+        "pointsForPost": { "type": "number", "description": "Points awarded for creating a new post." },
+        "pointsForQuiz": { "type": "number", "description": "Points awarded for completing a quiz." },
+        "pointsForGame": { "type": "number", "description": "Points awarded for playing a game." },
+        "pointsForDailySession": { "type": "number", "description": "Bonus points for completing the daily session." },
+        "pointsForHelping": { "type": "number", "description": "Points awarded for helping another user in a study room." }
+      }
     }
   },
   "auth": {
@@ -792,6 +805,14 @@
           "entityName": "Partner",
           "schema": { "$ref": "#/backend/entities/Partner" },
           "description": "Stores public information for partner organizations."
+        }
+      },
+      {
+        "path": "/app-settings/economy",
+        "definition": {
+          "entityName": "EconomySettings",
+          "schema": { "$ref": "#/backend/entities/EconomySettings" },
+          "description": "Stores global settings for the app's point economy. This is a singleton document."
         }
       }
     ],

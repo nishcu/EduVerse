@@ -2,7 +2,7 @@
 "use server";
 
 import { generateCreativeTasks, type GenerateCreativeTasksInput } from "@/ai/flows/generate-creative-tasks";
-import { collection, getDocs, query, orderBy, where, limit, doc, runTransaction, setDoc, serverTimestamp, updateDoc } from "firebase/firestore";
+import { collection, getDocs, query, orderBy, where, limit, doc, runTransaction, setDoc, serverTimestamp, updateDoc, getDoc } from "firebase/firestore";
 import { initializeFirebaseAdmin, getSdks } from "@/firebase/server-sdk";
 import { getAuth } from "firebase-admin/auth";
 import { cookies } from "next/headers";
@@ -71,6 +71,12 @@ export async function createPostAction(input: CreatePostInput) {
     try {
         const { firestore } = getSdks(initializeFirebaseAdmin().app);
         
+        // Fetch economy settings
+        const economySettingsRef = doc(firestore, 'app-settings', 'economy');
+        const economySettingsDoc = await getDoc(economySettingsRef);
+        const economySettings = economySettingsDoc.data() || {};
+        const pointsForPost = economySettings.pointsForPost || 10; // Default to 10 if not set
+
         const userRef = doc(firestore, 'users', userId);
         const postsRef = collection(firestore, 'posts');
         
@@ -81,11 +87,11 @@ export async function createPostAction(input: CreatePostInput) {
             }
             const userData = userDoc.data();
 
-            const newPostRef = doc(postsRef); // Create a reference for the new post
+            const newPostRef = doc(postsRef);
             const postData = {
                 ...input,
                 id: newPostRef.id,
-                userId: userId, // Correctly use userId from session
+                userId: userId,
                 authorName: userData?.name || 'Anonymous',
                 authorHandle: userData?.handle || 'anonymous',
                 authorAvatarUrl: userData?.avatarUrl || '',
@@ -98,7 +104,6 @@ export async function createPostAction(input: CreatePostInput) {
             transaction.set(newPostRef, postData);
 
             // Award points for creating a post
-            const pointsForPost = 20;
             const newWalletBalance = (userData.wallet || 0) + pointsForPost;
             const newKnowledgePoints = (userData.knowledgePoints || 0) + pointsForPost;
 
@@ -107,7 +112,6 @@ export async function createPostAction(input: CreatePostInput) {
                 knowledgePoints: newKnowledgePoints,
             });
             
-            // Create a record of the transaction
             const newTransactionRef = doc(collection(userRef, 'transactions'));
             transaction.set(newTransactionRef, {
                 id: newTransactionRef.id,
@@ -304,5 +308,32 @@ export async function getAllPartnersAction() {
     } catch (error: any) {
         console.error("Error getting all partners:", error);
         return { success: false, error: 'Could not fetch partners.' };
+    }
+}
+
+
+export type EconomySettings = {
+    pointsForPost: number;
+    pointsForQuiz: number;
+    pointsForGame: number;
+    pointsForDailySession: number;
+    pointsForHelping: number;
+}
+
+export async function updateEconomySettingsAction(settings: EconomySettings) {
+    const adminId = await getUserIdFromSession();
+    const superAdminUid = process.env.ADMIN_UID;
+    if (!adminId || adminId !== superAdminUid) {
+        return { success: false, error: 'Unauthorized access.' };
+    }
+
+    try {
+        const { firestore } = getSdks(initializeFirebaseAdmin().app);
+        const settingsRef = doc(firestore, 'app-settings', 'economy');
+        await setDoc(settingsRef, settings, { merge: true });
+        return { success: true };
+    } catch (error: any) {
+        console.error('Error updating economy settings:', error);
+        return { success: false, error: 'Failed to save economy settings.' };
     }
 }
