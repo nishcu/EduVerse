@@ -143,7 +143,7 @@ export default function PartnerProfilePage() {
                             <div className="flex items-center gap-4">
                                 <Users className="h-8 w-8 text-primary" />
                                 <div>
-                                    <p className="font-bold text-2xl">{partner.stats.studentsTaught.toLocaleString()}+</p>
+                                    <p className="font-bold text-2xl">{partner.stats.studentsTaught.toLocaleString('en-US')}+</p>
                                     <p className="text-sm text-muted-foreground">Students Taught</p>
                                 </div>
                             </div>

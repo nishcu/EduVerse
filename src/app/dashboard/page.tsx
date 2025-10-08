@@ -153,14 +153,14 @@ export default function DashboardPage() {
   const dashboardCards = [
     {
       title: 'Knowledge Points',
-      value: userData?.knowledgePoints?.toLocaleString() || '0',
+      value: userData?.knowledgePoints?.toLocaleString('en-US') || '0',
       icon: BrainCircuit,
       description: '+0 this week',
       color: 'text-blue-500',
     },
     {
       title: 'Wallet Balance',
-      value: userData?.wallet?.toLocaleString() || '0',
+      value: userData?.wallet?.toLocaleString('en-US') || '0',
       icon: Coins,
       description: 'View transactions',
       link: '/dashboard/wallet',
@@ -231,5 +231,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    

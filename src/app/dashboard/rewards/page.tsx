@@ -81,7 +81,7 @@ export default function RewardsPage() {
     // For now, we'll just show a success toast.
     toast({
       title: 'Reward Redeemed!',
-      description: `You've successfully redeemed "${rewardTitle}" for ${points} points.`,
+      description: `You've successfully redeemed "${rewardTitle}" for ${points.toLocaleString('en-US')} points.`,
     });
   };
 
@@ -116,7 +116,7 @@ export default function RewardsPage() {
               </CardContent>
               <CardFooter>
                  <Button className="w-full" onClick={() => handleRedeem(reward.title, reward.pointsRequired)}>
-                    Redeem for {reward.pointsRequired.toLocaleString()} Points
+                    Redeem for {reward.pointsRequired.toLocaleString('en-US')} Points
                 </Button>
               </CardFooter>
             </Card>

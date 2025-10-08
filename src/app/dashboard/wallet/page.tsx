@@ -126,7 +126,7 @@ export default function WalletPage() {
             <ArrowUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {isLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold">{totalEarned}</div>}
+            {isLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold">{totalEarned.toLocaleString('en-US')}</div>}
             <p className="text-xs text-muted-foreground">All points you&apos;ve ever earned.</p>
           </CardContent>
         </Card>
@@ -136,7 +136,7 @@ export default function WalletPage() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {isLoading ? <Skeleton className="h-8 w-16" /> : <div className="text-2xl font-bold">{totalSpent}</div>}
+            {isLoading ? <Skeleton className="h-8 w-16" /> : <div className="text-2xl font-bold">{totalSpent.toLocaleString('en-US')}</div>}
             <p className="text-xs text-muted-foreground">All points you&apos;ve spent.</p>
           </CardContent>
         </Card>
@@ -146,7 +146,7 @@ export default function WalletPage() {
             <Coins className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-             {isLoading ? <Skeleton className="h-8 w-20" /> : <div className="text-2xl font-bold text-primary">{currentBalance}</div>}
+             {isLoading ? <Skeleton className="h-8 w-20" /> : <div className="text-2xl font-bold text-primary">{currentBalance.toLocaleString('en-US')}</div>}
             <p className="text-xs text-muted-foreground">Your available knowledge points.</p>
           </CardContent>
         </Card>

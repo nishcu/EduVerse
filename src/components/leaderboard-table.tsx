@@ -73,7 +73,7 @@ export function LeaderboardTable({ users, scoreLabel }: LeaderboardTableProps) {
                   </div>
                 </div>
               </TableCell>
-              <TableCell className="text-right font-mono font-semibold">{user.score.toLocaleString()}</TableCell>
+              <TableCell className="text-right font-mono font-semibold">{user.score.toLocaleString('en-US')}</TableCell>
               <TableCell className="text-center">
                 <Button variant="ghost" size="icon" onClick={() => onShare(user.name, rank)}>
                   <Share2 className="h-4 w-4" />
