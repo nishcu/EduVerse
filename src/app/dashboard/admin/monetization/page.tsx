@@ -1,7 +1,8 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DollarSign, Star, Coins, Banknote, ShieldQuestion } from "lucide-react";
+import { DollarSign, Star, Coins, Banknote, ShieldQuestion, Handshake } from "lucide-react";
 import Link from "next/link";
 
 const monetizationCards = [
@@ -12,10 +13,16 @@ const monetizationCards = [
         href: "/dashboard/admin/monetization/economy",
     },
     {
-        title: "Subscription Plans",
+        title: "Student Subscriptions",
         description: "Create and manage monthly subscription tiers for students.",
         icon: Coins,
         href: "/dashboard/admin/monetization/subscriptions",
+    },
+    {
+        title: "Partner Subscriptions",
+        description: "Manage subscription plans for partner organizations.",
+        icon: Handshake,
+        href: "/dashboard/admin/monetization/partner-subscriptions",
     },
     {
         title: "Coin Bundles",
@@ -64,3 +71,5 @@ export default function MonetizationPage() {
     </div>
   );
 }
+
+    

@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -133,7 +134,7 @@ export function DashboardSidebar({ userRole, isLoading }: { userRole?: 'student'
                         <SidebarMenuItem key={subItem.label}>
                             <SidebarMenuButton
                             asChild
-                            isActive={pathname === subItem.href}
+                            isActive={pathname === subItem.href || (subItem.href === '/dashboard/admin/monetization' && pathname.startsWith('/dashboard/admin/monetization'))}
                             >
                             <Link href={subItem.href}>
                                 <subItem.icon />
@@ -148,7 +149,7 @@ export function DashboardSidebar({ userRole, isLoading }: { userRole?: 'student'
                     <SidebarMenuItem>
                     <SidebarMenuButton
                         asChild
-                        isActive={pathname === item.href}
+                        isActive={pathname === item.href || (item.href === '/dashboard/admin' && pathname.startsWith('/dashboard/admin'))}
                     >
                         <Link href={item.href!}>
                         <item.icon />
@@ -176,3 +177,5 @@ export function DashboardSidebar({ userRole, isLoading }: { userRole?: 'student'
     </Sidebar>
   );
 }
+
+    

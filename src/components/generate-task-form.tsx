@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -57,8 +58,10 @@ export function GenerateTaskForm() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardHeader>
-              <CardTitle className="font-headline text-2xl">Task Generator</CardTitle>
-              <CardDescription>Fill in the details below to create a new task.</CardDescription>
+              <CardTitle className="font-headline text-2xl">AI Task Generator</CardTitle>
+              <CardDescription>
+                Use AI to generate creative and educational tasks on any topic. Using this tool may consume "AI Task" credits based on your subscription plan.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <FormField
@@ -188,3 +191,5 @@ export function GenerateTaskForm() {
     </div>
   );
 }
+
+    
