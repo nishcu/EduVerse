@@ -2,7 +2,7 @@
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
+import { collection, query, where, orderBy } from "firebase/firestore";
 import { User } from "firebase/auth";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import Link from "next/link";
@@ -22,7 +22,11 @@ export function ChatList({ currentUser }: ChatListProps) {
 
     const chatsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
-        return query(collection(firestore, "chats"), where("participants", "array-contains", currentUser.uid));
+        return query(
+            collection(firestore, "chats"), 
+            where("participants", "array-contains", currentUser.uid),
+            orderBy("lastTimestamp", "desc")
+        );
     }, [firestore, currentUser.uid]);
 
     const { data: chats, isLoading } = useCollection(chatsQuery);
